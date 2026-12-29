@@ -1,0 +1,10 @@
+/target/
+
+# Local notes and leftovers
+/_to_delete/
+/Claude outputs/
+/.ccgui/
+
+# Never commit: the AI access key and plugin backups
+ai-access.json
+*.bak

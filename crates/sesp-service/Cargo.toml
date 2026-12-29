@@ -1,0 +1,64 @@
+[package]
+name = "sesp-service"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+sesp-format = { path = "../sesp-format" }
+sesp-schema = { path = "../sesp-schema" }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+tempfile = "=3.27.0"
+
+[dev-dependencies]
+flate2 = "=1.1.11"
+proptest = { version = "=1.12.0", default-features = false, features = ["std"] }
+
+[[bench]]
+name = "selection"
+harness = false
+
+[[bench]]
+name = "inspection"
+harness = false
+
+[[bench]]
+name = "settings"
+harness = false
+
+[[bench]]
+name = "relative_reference"
+harness = false
+
+[[bench]]
+name = "editor_search"
+harness = false
+
+[[bench]]
+name = "reference_navigation"
+harness = false
+
+[[bench]]
+name = "override_search"
+harness = false
+
+[[bench]]
+name = "draft_workspace"
+harness = false
+
+[[bench]]
+name = "copy_export"
+harness = false
+
+[[bench]]
+name = "asset_check"
+harness = false
+
+[[bench]]
+name = "duplicate_export"
+harness = false
+
+[[bench]]
+name = "query"
+harness = false

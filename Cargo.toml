@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/sesp-format", "crates/sesp-definitions", "crates/sesp-schema", "crates/sesp-service", "crates/sesp-desktop", "crates/sesp-ipc", "crates/sesp-mcp"]
+resolver = "2"
