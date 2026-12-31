@@ -1,0 +1,412 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "sesp-service: rules, edits and saving",
+  "locale": "en",
+  "output": "sesp-service.html",
+  "quality_profile": "showcase",
+  "repository": {
+   "url": "https://github.com/probaku1234/SESPStudio",
+   "revision": "9ef5ebbe9c5bf3263b48be6b48f83e71c6b086fd"
+  },
+  "legend": {
+   "entries": {
+    "frontend": {
+     "label": "Screens"
+    },
+    "backend": {
+     "label": "Code that does the work"
+    },
+    "database": {
+     "label": "Data it keeps or uses"
+    },
+    "security": {
+     "label": "Guard for AI access"
+    }
+   }
+  },
+  "parentHref": "index.html"
+ },
+ "layout": {
+  "mode": "grid"
+ },
+ "components": [
+  {
+   "id": "format",
+   "type": "backend",
+   "icon": "tool",
+   "label": "sesp-format",
+   "sublabel": "Structure of a plugin",
+   "row": 0,
+   "col": 0,
+   "detail": "Finds and unpacks records.",
+   "sources": [
+    {
+     "path": "crates/sesp-format/src/lib.rs",
+     "line": 335
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-format.html",
+     "label": "sesp-format",
+     "diagram_type": "architecture"
+    }
+   ]
+  },
+  {
+   "id": "read",
+   "type": "backend",
+   "icon": "search",
+   "label": "Read and search",
+   "sublabel": "lib.rs, reference_search.rs",
+   "row": 0,
+   "col": 1,
+   "detail": "Lists plugins, opens records, searches, compares, and finds what uses a record. It sees unsaved plugin content too.",
+   "sources": [
+    {
+     "path": "crates/sesp-service/src/lib.rs",
+     "line": 303
+    },
+    {
+     "path": "crates/sesp-service/src/reference_search.rs",
+     "line": 83
+    },
+    {
+     "path": "crates/sesp-service/src/referrers.rs",
+     "line": 66
+    }
+   ]
+  },
+  {
+   "id": "schema",
+   "type": "backend",
+   "icon": "filter",
+   "label": "sesp-schema",
+   "sublabel": "Bytes to fields",
+   "row": 0,
+   "col": 2,
+   "detail": "Decodes fields and checks new values.",
+   "sources": [
+    {
+     "path": "crates/sesp-schema/src/lib.rs",
+     "line": 52
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-schema.html",
+     "label": "sesp-schema",
+     "diagram_type": "architecture"
+    }
+   ]
+  },
+  {
+   "id": "window",
+   "type": "frontend",
+   "icon": "frontend",
+   "label": "sesp-desktop",
+   "sublabel": "The window",
+   "row": 1,
+   "col": 0,
+   "detail": "Asks for everything.",
+   "sources": [
+    {
+     "path": "crates/sesp-desktop/src/main.rs",
+     "line": 115
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-desktop.html",
+     "label": "sesp-desktop",
+     "diagram_type": "architecture"
+    }
+   ]
+  },
+  {
+   "id": "draft",
+   "type": "database",
+   "icon": "edit",
+   "label": "Unsaved edits",
+   "sublabel": "DraftWorkspace in draft.rs",
+   "row": 1,
+   "col": 1,
+   "detail": "Holds each unsaved edit, and what undo and redo need. It never writes a plugin file.",
+   "sources": [
+    {
+     "path": "crates/sesp-service/src/draft.rs",
+     "line": 1294
+    },
+    {
+     "path": "crates/sesp-service/src/draft.rs",
+     "line": 1
+    }
+   ]
+  },
+  {
+   "id": "plan",
+   "type": "backend",
+   "icon": "tool",
+   "label": "Prepare a plugin",
+   "sublabel": "draft_export.rs and its folder",
+   "row": 1,
+   "col": 2,
+   "detail": "Builds the new bytes of a plugin in memory: with edits, copied records, removed masters or an old backup.",
+   "sources": [
+    {
+     "path": "crates/sesp-service/src/draft_export.rs",
+     "line": 250
+    },
+    {
+     "path": "crates/sesp-service/src/draft_export/copy_records.rs",
+     "line": 804
+    },
+    {
+     "path": "crates/sesp-service/src/draft_export/clean_masters.rs",
+     "line": 387
+    }
+   ]
+  },
+  {
+   "id": "session",
+   "type": "database",
+   "icon": "cache",
+   "label": "Changed plugins",
+   "sublabel": "session.rs, in memory",
+   "row": 1,
+   "col": 3,
+   "detail": "Whole plugins that are new or changed but not saved. Everything that reads a plugin gets this version first, and Save writes it.",
+   "sources": [
+    {
+     "path": "crates/sesp-service/src/session.rs",
+     "line": 91
+    }
+   ]
+  },
+  {
+   "id": "query",
+   "type": "backend",
+   "icon": "bot",
+   "label": "Questions of AI apps",
+   "sublabel": "query.rs",
+   "row": 2,
+   "col": 0,
+   "detail": "Answers as if your unsaved changes were saved. It changes nothing.",
+   "sources": [
+    {
+     "path": "crates/sesp-service/src/query.rs",
+     "line": 254
+    }
+   ]
+  },
+  {
+   "id": "suggest",
+   "type": "security",
+   "icon": "waiting",
+   "label": "Suggestions",
+   "sublabel": "suggest.rs: Checker and Inbox",
+   "row": 2,
+   "col": 1,
+   "detail": "Suggestions are checked like your own edits and wait in the inbox until you decide.",
+   "sources": [
+    {
+     "path": "crates/sesp-service/src/query/suggest.rs",
+     "line": 188
+    },
+    {
+     "path": "crates/sesp-service/src/query/suggest.rs",
+     "line": 695
+    }
+   ]
+  },
+  {
+   "id": "save",
+   "type": "backend",
+   "icon": "download",
+   "label": "Save",
+   "sublabel": "save.rs, session.rs",
+   "row": 2,
+   "col": 2,
+   "detail": "Refuses game plugins, makes a backup, writes and checks the new file, then swaps it in.",
+   "sources": [
+    {
+     "path": "crates/sesp-service/src/draft_export/session.rs",
+     "line": 113
+    },
+    {
+     "path": "crates/sesp-service/src/draft_export/save.rs",
+     "line": 132
+    },
+    {
+     "path": "crates/sesp-service/src/game_files.rs",
+     "line": 34
+    }
+   ]
+  },
+  {
+   "id": "files",
+   "type": "database",
+   "icon": "doc",
+   "label": "Plugin files",
+   "sublabel": "And backups",
+   "row": 2,
+   "col": 3,
+   "detail": "The only place where something is written for good."
+  }
+ ],
+ "connections": [
+  {
+   "id": "window-read",
+   "from": "window",
+   "to": "read",
+   "label": "Open, search"
+  },
+  {
+   "id": "read-format",
+   "from": "read",
+   "to": "format",
+   "label": "Parse",
+   "citations": [
+    {
+     "path": "crates/sesp-service/src/lib.rs",
+     "line": 316
+    }
+   ]
+  },
+  {
+   "id": "read-schema",
+   "from": "read",
+   "to": "schema",
+   "label": "Decode",
+   "citations": [
+    {
+     "path": "crates/sesp-service/src/lib.rs",
+     "line": 2286
+    }
+   ]
+  },
+  {
+   "id": "window-draft",
+   "from": "window",
+   "to": "draft",
+   "label": "Change value",
+   "citations": [
+    {
+     "path": "crates/sesp-service/src/draft.rs",
+     "line": 1876
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "draft-plan",
+   "from": "draft",
+   "to": "plan",
+   "label": "Edits",
+   "citations": [
+    {
+     "path": "crates/sesp-service/src/draft_export.rs",
+     "line": 250
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "plan-session",
+   "from": "plan",
+   "to": "session",
+   "label": "Copy, clean, restore",
+   "detail": "These change the plugin in memory and can be undone.",
+   "citations": [
+    {
+     "path": "crates/sesp-service/src/draft_export/session.rs",
+     "line": 38
+    }
+   ]
+  },
+  {
+   "id": "plan-save",
+   "from": "plan",
+   "to": "save",
+   "label": "Save",
+   "citations": [
+    {
+     "path": "crates/sesp-service/src/draft_export/session.rs",
+     "line": 173
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "save-files",
+   "from": "save",
+   "to": "files",
+   "label": "Backup, then replace",
+   "citations": [
+    {
+     "path": "crates/sesp-service/src/draft_export/save.rs",
+     "line": 148
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "window-query",
+   "from": "window",
+   "to": "query",
+   "label": "AI asks",
+   "citations": [
+    {
+     "path": "crates/sesp-desktop/src/views/ai_access.rs",
+     "line": 111
+    }
+   ]
+  },
+  {
+   "id": "query-suggest",
+   "from": "query",
+   "to": "suggest",
+   "label": "Same view",
+   "citations": [
+    {
+     "path": "crates/sesp-service/src/query/suggest/copies.rs",
+     "line": 144
+    }
+   ]
+  },
+  {
+   "id": "suggest-draft",
+   "from": "suggest",
+   "to": "draft",
+   "label": "Approved",
+   "detail": "Only after you approve it.",
+   "citations": [
+    {
+     "path": "crates/sesp-service/src/query/suggest.rs",
+     "line": 128
+    }
+   ],
+   "variant": "security"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "The main idea",
+   "items": [
+    "Everything above Save happens in memory.",
+    "A prepared plan is refused when what it was made from has changed."
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Two kinds of unsaved work",
+   "items": [
+    "Single values are edits.",
+    "Copied records, removed masters and restored backups change a whole plugin in memory."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,387 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "sesp-desktop: the window",
+  "locale": "en",
+  "output": "sesp-desktop.html",
+  "quality_profile": "showcase",
+  "repository": {
+   "url": "https://github.com/probaku1234/SESPStudio",
+   "revision": "9ef5ebbe9c5bf3263b48be6b48f83e71c6b086fd"
+  },
+  "legend": {
+   "entries": {
+    "frontend": {
+     "label": "Screens"
+    },
+    "backend": {
+     "label": "Code that does the work"
+    },
+    "database": {
+     "label": "Data it keeps or uses"
+    },
+    "security": {
+     "label": "Guard for AI access"
+    }
+   }
+  },
+  "parentHref": "index.html"
+ },
+ "layout": {
+  "mode": "grid"
+ },
+ "components": [
+  {
+   "id": "start",
+   "type": "frontend",
+   "icon": "start",
+   "label": "Start",
+   "sublabel": "main.rs",
+   "row": 0,
+   "col": 0,
+   "detail": "Starts the log, reads your language and opens the window.",
+   "sources": [
+    {
+     "path": "crates/sesp-desktop/src/main.rs",
+     "line": 3508
+    }
+   ]
+  },
+  {
+   "id": "shell",
+   "type": "frontend",
+   "icon": "frontend",
+   "label": "Frame",
+   "sublabel": "shell.rs, menu_bar.rs",
+   "row": 0,
+   "col": 1,
+   "detail": "Draws the title bar, menus, toolbar, work area and status bar, and refreshes what is out of date before each drawing.",
+   "sources": [
+    {
+     "path": "crates/sesp-desktop/src/views/shell.rs",
+     "line": 358
+    },
+    {
+     "path": "crates/sesp-desktop/src/views/menu_bar.rs",
+     "line": 249
+    }
+   ]
+  },
+  {
+   "id": "lists",
+   "type": "frontend",
+   "icon": "search",
+   "label": "Lists on the left",
+   "sublabel": "plugins.rs, tree.rs, trees.rs",
+   "row": 0,
+   "col": 2,
+   "detail": "The plugin selection and the tree of plugins, record types and records.",
+   "sources": [
+    {
+     "path": "crates/sesp-desktop/src/views/plugins.rs",
+     "line": 154
+    },
+    {
+     "path": "crates/sesp-desktop/src/views/tree.rs",
+     "line": 1
+    }
+   ]
+  },
+  {
+   "id": "windows",
+   "type": "frontend",
+   "icon": "briefcase",
+   "label": "Task windows",
+   "sublabel": "copy, masters, restore, save",
+   "row": 0,
+   "col": 3,
+   "detail": "One file for each window that does a bigger task. The rules are in sesp-service.",
+   "sources": [
+    {
+     "path": "crates/sesp-desktop/src/views/copy.rs",
+     "line": 1
+    },
+    {
+     "path": "crates/sesp-desktop/src/views/save.rs",
+     "line": 1
+    },
+    {
+     "path": "crates/sesp-desktop/src/views/restore.rs",
+     "line": 1
+    }
+   ]
+  },
+  {
+   "id": "state",
+   "type": "database",
+   "icon": "brain",
+   "label": "App state",
+   "sublabel": "ProofOfConcept in main.rs",
+   "row": 1,
+   "col": 1,
+   "detail": "One large struct that remembers everything: loaded plugins, the open record, unsaved edits and what is on screen. The name is left over from the first prototype.",
+   "sources": [
+    {
+     "path": "crates/sesp-desktop/src/main.rs",
+     "line": 115
+    }
+   ]
+  },
+  {
+   "id": "record",
+   "type": "frontend",
+   "icon": "doc",
+   "label": "Open record",
+   "sublabel": "inspector.rs, field_tree.rs",
+   "row": 1,
+   "col": 2,
+   "detail": "Shows the record as a tree of named fields, in the order SSEEdit uses.",
+   "sources": [
+    {
+     "path": "crates/sesp-desktop/src/views/inspector.rs",
+     "line": 1
+    },
+    {
+     "path": "crates/sesp-desktop/src/views/field_tree.rs",
+     "line": 1
+    }
+   ]
+  },
+  {
+   "id": "service",
+   "type": "backend",
+   "icon": "server",
+   "label": "sesp-service",
+   "sublabel": "Rules and saving",
+   "row": 1,
+   "col": 3,
+   "detail": "Decides what is allowed and does the work.",
+   "sources": [
+    {
+     "path": "crates/sesp-service/src/draft.rs",
+     "line": 1294
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-service.html",
+     "label": "sesp-service",
+     "diagram_type": "architecture"
+    }
+   ]
+  },
+  {
+   "id": "ipc",
+   "type": "security",
+   "icon": "lock",
+   "label": "sesp-ipc",
+   "sublabel": "Questions of AI apps",
+   "row": 2,
+   "col": 0,
+   "detail": "The local connection.",
+   "sources": [
+    {
+     "path": "crates/sesp-ipc/src/server.rs",
+     "line": 25
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-ipc.html",
+     "label": "sesp-ipc",
+     "diagram_type": "architecture"
+    }
+   ]
+  },
+  {
+   "id": "ai",
+   "type": "backend",
+   "icon": "ai",
+   "label": "AI access",
+   "sublabel": "ai_access.rs, suggestions.rs",
+   "row": 2,
+   "col": 1,
+   "detail": "Answers from a copy of what the app shows, so the window never waits. Suggested changes are kept for you to decide on.",
+   "sources": [
+    {
+     "path": "crates/sesp-desktop/src/views/ai_access.rs",
+     "line": 90
+    },
+    {
+     "path": "crates/sesp-desktop/src/views/suggestions.rs",
+     "line": 1
+    }
+   ]
+  },
+  {
+   "id": "edit",
+   "type": "frontend",
+   "icon": "edit",
+   "label": "Editing",
+   "sublabel": "row_edit.rs, editor.rs, picker.rs",
+   "row": 2,
+   "col": 2,
+   "detail": "Typing in a row, the panel below the fields, and the lists for picking a record.",
+   "sources": [
+    {
+     "path": "crates/sesp-desktop/src/views/row_edit.rs",
+     "line": 1
+    },
+    {
+     "path": "crates/sesp-desktop/src/views/editor.rs",
+     "line": 1
+    },
+    {
+     "path": "crates/sesp-desktop/src/views/picker.rs",
+     "line": 1
+    }
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "start-state",
+   "from": "start",
+   "to": "state",
+   "label": "Create",
+   "citations": [
+    {
+     "path": "crates/sesp-desktop/src/main.rs",
+     "line": 3417
+    }
+   ]
+  },
+  {
+   "id": "state-shell",
+   "from": "state",
+   "to": "shell",
+   "label": "Draw from it",
+   "citations": [
+    {
+     "path": "crates/sesp-desktop/src/views/shell.rs",
+     "line": 359
+    }
+   ]
+  },
+  {
+   "id": "shell-lists",
+   "from": "shell",
+   "to": "lists",
+   "label": "Show lists"
+  },
+  {
+   "id": "shell-record",
+   "from": "shell",
+   "to": "record",
+   "label": "Show record"
+  },
+  {
+   "id": "lists-windows",
+   "from": "lists",
+   "to": "windows",
+   "label": "Menu command",
+   "detail": "The right-click menus open these windows.",
+   "citations": [
+    {
+     "path": "crates/sesp-desktop/src/views/record_menu.rs",
+     "line": 133
+    }
+   ]
+  },
+  {
+   "id": "record-edit",
+   "from": "record",
+   "to": "edit",
+   "label": "Double-click",
+   "citations": [
+    {
+     "path": "crates/sesp-desktop/src/views/row_edit.rs",
+     "line": 550
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "edit-service",
+   "from": "edit",
+   "to": "service",
+   "label": "Check value",
+   "detail": "A value is prepared, then checked against the file again before it counts.",
+   "citations": [
+    {
+     "path": "crates/sesp-desktop/src/main.rs",
+     "line": 1788
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "edit-state",
+   "from": "edit",
+   "to": "state",
+   "label": "Keep change",
+   "citations": [
+    {
+     "path": "crates/sesp-desktop/src/main.rs",
+     "line": 1912
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "windows-service",
+   "from": "windows",
+   "to": "service",
+   "label": "Copy, save",
+   "citations": [
+    {
+     "path": "crates/sesp-desktop/src/views/save.rs",
+     "line": 174
+    }
+   ]
+  },
+  {
+   "id": "ipc-ai",
+   "from": "ipc",
+   "to": "ai",
+   "label": "Question",
+   "citations": [
+    {
+     "path": "crates/sesp-desktop/src/views/ai_access.rs",
+     "line": 266
+    }
+   ]
+  },
+  {
+   "id": "state-ai",
+   "from": "state",
+   "to": "ai",
+   "label": "Give a copy",
+   "citations": [
+    {
+     "path": "crates/sesp-desktop/src/views/ai_access.rs",
+     "line": 201
+    }
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "dot": "cyan",
+   "title": "Where to look",
+   "items": [
+    "A wrong button or layout: the file of that screen in views/.",
+    "A value that is refused: sesp-service, not here."
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Also here",
+   "items": [
+    "kit.rs has the colors and small widgets.",
+    "language.rs and locales/ have the texts."
+   ]
+  }
+ ]
+}

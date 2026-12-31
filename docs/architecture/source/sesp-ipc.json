@@ -1,0 +1,269 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "sesp-ipc: the private connection for AI",
+  "locale": "en",
+  "output": "sesp-ipc.html",
+  "quality_profile": "showcase",
+  "repository": {
+   "url": "https://github.com/probaku1234/SESPStudio",
+   "revision": "9ef5ebbe9c5bf3263b48be6b48f83e71c6b086fd"
+  },
+  "legend": {
+   "entries": {
+    "frontend": {
+     "label": "Screens"
+    },
+    "backend": {
+     "label": "Code that does the work"
+    },
+    "security": {
+     "label": "Guard for AI access"
+    }
+   }
+  },
+  "parentHref": "index.html"
+ },
+ "layout": {
+  "mode": "grid"
+ },
+ "components": [
+  {
+   "id": "mcp",
+   "type": "backend",
+   "icon": "gateway",
+   "label": "sesp-mcp",
+   "sublabel": "The AI helper",
+   "row": 0,
+   "col": 0,
+   "detail": "Asks one question for each connection.",
+   "sources": [
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 162
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-mcp.html",
+     "label": "sesp-mcp",
+     "diagram_type": "architecture"
+    }
+   ]
+  },
+  {
+   "id": "ask",
+   "type": "backend",
+   "icon": "search",
+   "label": "Ask",
+   "sublabel": "ask in server.rs",
+   "row": 0,
+   "col": 1,
+   "detail": "Finds the running app, connects, sends the question and waits for the answer.",
+   "sources": [
+    {
+     "path": "crates/sesp-ipc/src/server.rs",
+     "line": 176
+    }
+   ]
+  },
+  {
+   "id": "key",
+   "type": "security",
+   "icon": "key",
+   "label": "Key file",
+   "sublabel": "ai-access.json",
+   "row": 0,
+   "col": 2,
+   "detail": "Holds the port and a random key, new each time access is turned on. It is removed when access is turned off.",
+   "sources": [
+    {
+     "path": "crates/sesp-ipc/src/session.rs",
+     "line": 97
+    },
+    {
+     "path": "crates/sesp-ipc/src/session.rs",
+     "line": 148
+    }
+   ]
+  },
+  {
+   "id": "server",
+   "type": "backend",
+   "icon": "server",
+   "label": "Listener",
+   "sublabel": "Server in server.rs",
+   "row": 0,
+   "col": 3,
+   "detail": "Runs only while you allow AI access.",
+   "sources": [
+    {
+     "path": "crates/sesp-ipc/src/server.rs",
+     "line": 25
+    }
+   ]
+  },
+  {
+   "id": "gate",
+   "type": "security",
+   "icon": "lock",
+   "label": "Check the key",
+   "sublabel": "LocalListener::accept",
+   "row": 1,
+   "col": 1,
+   "detail": "Both sides prove that they know the key without sending it. Callers from other PCs are refused.",
+   "sources": [
+    {
+     "path": "crates/sesp-ipc/src/lib.rs",
+     "line": 132
+    }
+   ]
+  },
+  {
+   "id": "serve",
+   "type": "backend",
+   "icon": "queue",
+   "label": "Take a turn",
+   "sublabel": "serve in server.rs",
+   "row": 1,
+   "col": 2,
+   "detail": "Eight questions at a time. More are told to ask again.",
+   "sources": [
+    {
+     "path": "crates/sesp-ipc/src/server.rs",
+     "line": 127
+    },
+    {
+     "path": "crates/sesp-ipc/src/server.rs",
+     "line": 20
+    }
+   ]
+  },
+  {
+   "id": "desktop",
+   "type": "frontend",
+   "icon": "frontend",
+   "label": "sesp-desktop",
+   "sublabel": "Finds the answer",
+   "row": 1,
+   "col": 3,
+   "detail": "Answers from a copy of what the app shows.",
+   "sources": [
+    {
+     "path": "crates/sesp-desktop/src/views/ai_access.rs",
+     "line": 90
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-desktop.html",
+     "label": "sesp-desktop",
+     "diagram_type": "architecture"
+    }
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "mcp-ask",
+   "from": "mcp",
+   "to": "ask",
+   "label": "Question",
+   "citations": [
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 182
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "ask-key",
+   "from": "ask",
+   "to": "key",
+   "label": "Find port, key",
+   "citations": [
+    {
+     "path": "crates/sesp-ipc/src/server.rs",
+     "line": 177
+    }
+   ]
+  },
+  {
+   "id": "server-key",
+   "from": "server",
+   "to": "key",
+   "label": "Leave key",
+   "citations": [
+    {
+     "path": "crates/sesp-ipc/src/server.rs",
+     "line": 97
+    }
+   ]
+  },
+  {
+   "id": "desktop-server",
+   "from": "desktop",
+   "to": "server",
+   "label": "Turn on",
+   "citations": [
+    {
+     "path": "crates/sesp-desktop/src/views/ai_access.rs",
+     "line": 266
+    }
+   ]
+  },
+  {
+   "id": "ask-gate",
+   "from": "ask",
+   "to": "gate",
+   "label": "Prove the key",
+   "detail": "With a wrong key the connection ends here.",
+   "citations": [
+    {
+     "path": "crates/sesp-ipc/src/lib.rs",
+     "line": 157
+    }
+   ],
+   "variant": "security"
+  },
+  {
+   "id": "gate-serve",
+   "from": "gate",
+   "to": "serve",
+   "label": "Let in",
+   "variant": "emphasis"
+  },
+  {
+   "id": "serve-desktop",
+   "from": "serve",
+   "to": "desktop",
+   "label": "Question",
+   "citations": [
+    {
+     "path": "crates/sesp-ipc/src/server.rs",
+     "line": 139
+    }
+   ],
+   "variant": "emphasis"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "The answer",
+   "items": [
+    "It goes back over the same connection."
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "Limit",
+   "items": [
+    "Any program of the same Windows user can read the key file.",
+    "This keeps out other users and web pages, not malware in your account."
+   ]
+  }
+ ]
+}

@@ -1,0 +1,270 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "sesp-definitions: what the app knows about Skyrim",
+  "locale": "en",
+  "output": "sesp-definitions.html",
+  "quality_profile": "showcase",
+  "repository": {
+   "url": "https://github.com/probaku1234/SESPStudio",
+   "revision": "9ef5ebbe9c5bf3263b48be6b48f83e71c6b086fd"
+  },
+  "legend": {
+   "entries": {
+    "backend": {
+     "label": "Code that does the work"
+    },
+    "database": {
+     "label": "Data it keeps or uses"
+    },
+    "external": {
+     "label": "Outside this crate"
+    }
+   }
+  },
+  "parentHref": "index.html"
+ },
+ "layout": {
+  "mode": "grid"
+ },
+ "components": [
+  {
+   "id": "pas",
+   "type": "external",
+   "icon": "globe",
+   "label": "SSEEdit definitions",
+   "sublabel": "wbDefinitionsTES5.pas",
+   "row": 0,
+   "col": 0,
+   "detail": "The reference that everyone trusts. MPL-2.0, and so is this crate."
+  },
+  {
+   "id": "port",
+   "type": "backend",
+   "icon": "sync",
+   "label": "Converter",
+   "sublabel": "tools/port.py",
+   "row": 0,
+   "col": 1,
+   "detail": "Run by hand when SSEEdit changes. Never edit its output.",
+   "sources": [
+    {
+     "path": "crates/sesp-definitions/tools/port.py",
+     "line": 11
+    }
+   ]
+  },
+  {
+   "id": "table",
+   "type": "database",
+   "icon": "filter",
+   "label": "Condition table",
+   "sublabel": "condition_table.rs, generated",
+   "row": 0,
+   "col": 2,
+   "detail": "Functions and values that conditions use.",
+   "sources": [
+    {
+     "path": "crates/sesp-definitions/src/condition_table.rs",
+     "line": 13
+    }
+   ]
+  },
+  {
+   "id": "cond",
+   "type": "backend",
+   "icon": "decision",
+   "label": "Read conditions",
+   "sublabel": "conditions.rs",
+   "row": 0,
+   "col": 3,
+   "detail": "Turns the bytes of a condition into function, parameters and value. For showing only.",
+   "sources": [
+    {
+     "path": "crates/sesp-definitions/src/conditions.rs",
+     "line": 74
+    }
+   ]
+  },
+  {
+   "id": "ported",
+   "type": "database",
+   "icon": "eye",
+   "label": "Converted types",
+   "sublabel": "ported.rs, generated",
+   "row": 1,
+   "col": 1,
+   "detail": "All record types, for showing only. Their values cannot be edited.",
+   "sources": [
+    {
+     "path": "crates/sesp-definitions/src/lib.rs",
+     "line": 207
+    }
+   ]
+  },
+  {
+   "id": "lookup",
+   "type": "backend",
+   "icon": "search",
+   "label": "Look up",
+   "sublabel": "lib.rs",
+   "row": 1,
+   "col": 2,
+   "detail": "Finds the description of a record type or field.",
+   "sources": [
+    {
+     "path": "crates/sesp-definitions/src/lib.rs",
+     "line": 188
+    },
+    {
+     "path": "crates/sesp-definitions/src/lib.rs",
+     "line": 219
+    }
+   ]
+  },
+  {
+   "id": "schema",
+   "type": "backend",
+   "icon": "filter",
+   "label": "sesp-schema",
+   "sublabel": "Uses the descriptions",
+   "row": 1,
+   "col": 3,
+   "detail": "Decodes and edits with them.",
+   "sources": [
+    {
+     "path": "crates/sesp-schema/src/lib.rs",
+     "line": 52
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-schema.html",
+     "label": "sesp-schema",
+     "diagram_type": "architecture"
+    }
+   ]
+  },
+  {
+   "id": "own",
+   "type": "database",
+   "icon": "edit",
+   "label": "Our own types",
+   "sublabel": "skyrim.rs, written by hand",
+   "row": 2,
+   "col": 1,
+   "detail": "The types that can be edited or have checked links. To add one, start here.",
+   "sources": [
+    {
+     "path": "crates/sesp-definitions/src/skyrim.rs",
+     "line": 1050
+    }
+   ]
+  },
+  {
+   "id": "groups",
+   "type": "backend",
+   "icon": "bucket",
+   "label": "Group fields",
+   "sublabel": "groups.rs",
+   "row": 2,
+   "col": 2,
+   "detail": "Sorts the flat list of fields into groups, such as the stages of a quest.",
+   "sources": [
+    {
+     "path": "crates/sesp-definitions/src/groups.rs",
+     "line": 26
+    }
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "pas-port",
+   "from": "pas",
+   "to": "port",
+   "label": "Convert"
+  },
+  {
+   "id": "port-ported",
+   "from": "port",
+   "to": "ported",
+   "label": "Write file"
+  },
+  {
+   "id": "port-table",
+   "from": "port",
+   "to": "table",
+   "label": "Write file"
+  },
+  {
+   "id": "table-cond",
+   "from": "table",
+   "to": "cond",
+   "label": "Names",
+   "citations": [
+    {
+     "path": "crates/sesp-definitions/src/conditions.rs",
+     "line": 7
+    }
+   ]
+  },
+  {
+   "id": "own-lookup",
+   "from": "own",
+   "to": "lookup",
+   "label": "First choice",
+   "detail": "Ours is used wherever it has an entry.",
+   "citations": [
+    {
+     "path": "crates/sesp-schema/src/lib.rs",
+     "line": 53
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "ported-lookup",
+   "from": "ported",
+   "to": "lookup",
+   "label": "Fill gaps",
+   "citations": [
+    {
+     "path": "crates/sesp-definitions/src/lib.rs",
+     "line": 202
+    }
+   ],
+   "variant": "dashed"
+  },
+  {
+   "id": "lookup-schema",
+   "from": "lookup",
+   "to": "schema",
+   "label": "Description",
+   "variant": "emphasis"
+  },
+  {
+   "id": "lookup-groups",
+   "from": "lookup",
+   "to": "groups",
+   "label": "Order of fields",
+   "citations": [
+    {
+     "path": "crates/sesp-definitions/src/lib.rs",
+     "line": 212
+    }
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Add a record type",
+   "items": [
+    "Describe it in skyrim.rs.",
+    "Mark it complete only when every link in it is described. Copying and master cleaning trust that mark."
+   ]
+  }
+ ]
+}

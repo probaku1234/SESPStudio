@@ -5,6 +5,9 @@
 /Claude outputs/
 /.ccgui/
 
+# Made from docs/architecture/source, and large
+/docs/architecture/*.html
+
 # Never commit: the AI access key and plugin backups
 ai-access.json
 *.bak

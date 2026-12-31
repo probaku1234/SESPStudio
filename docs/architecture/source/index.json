@@ -1,0 +1,359 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "SESPstudio: how the crates work together",
+  "locale": "en",
+  "output": "index.html",
+  "quality_profile": "showcase",
+  "repository": {
+   "url": "https://github.com/probaku1234/SESPStudio",
+   "revision": "9ef5ebbe9c5bf3263b48be6b48f83e71c6b086fd"
+  },
+  "legend": {
+   "entries": {
+    "frontend": {
+     "label": "Screens"
+    },
+    "backend": {
+     "label": "Code that does the work"
+    },
+    "database": {
+     "label": "Data it keeps or uses"
+    },
+    "security": {
+     "label": "Guard for AI access"
+    },
+    "external": {
+     "label": "Outside the app"
+    }
+   }
+  }
+ },
+ "layout": {
+  "mode": "grid"
+ },
+ "components": [
+  {
+   "id": "you",
+   "type": "external",
+   "icon": "person",
+   "label": "You",
+   "sublabel": "Click and type",
+   "row": 0,
+   "col": 0,
+   "detail": "Everything starts with something you do in the window."
+  },
+  {
+   "id": "desktop",
+   "type": "frontend",
+   "icon": "frontend",
+   "label": "sesp-desktop",
+   "sublabel": "Window and screens",
+   "row": 0,
+   "col": 1,
+   "detail": "Shows things and passes your clicks on. The rules are in sesp-service.",
+   "sources": [
+    {
+     "path": "crates/sesp-desktop/src/main.rs",
+     "line": 3508
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-desktop.html",
+     "label": "sesp-desktop",
+     "diagram_type": "architecture"
+    }
+   ]
+  },
+  {
+   "id": "ipc",
+   "type": "security",
+   "icon": "lock",
+   "label": "sesp-ipc",
+   "sublabel": "Private local connection",
+   "row": 0,
+   "col": 2,
+   "detail": "Lets the AI helper ask the running app. It listens on this PC only, and both sides prove that they know a key.",
+   "sources": [
+    {
+     "path": "crates/sesp-ipc/src/lib.rs",
+     "line": 116
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-ipc.html",
+     "label": "sesp-ipc",
+     "diagram_type": "architecture"
+    }
+   ]
+  },
+  {
+   "id": "mcp",
+   "type": "backend",
+   "icon": "gateway",
+   "label": "sesp-mcp",
+   "sublabel": "Helper for AI apps",
+   "row": 0,
+   "col": 3,
+   "detail": "A separate small program. It opens no plugin and has no rules of its own.",
+   "sources": [
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 162
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-mcp.html",
+     "label": "sesp-mcp",
+     "diagram_type": "architecture"
+    }
+   ]
+  },
+  {
+   "id": "files",
+   "type": "database",
+   "icon": "doc",
+   "label": "Plugin files",
+   "sublabel": "Data folder",
+   "row": 1,
+   "col": 0,
+   "detail": "The .esp, .esm and .esl files that MO2 shows to the app."
+  },
+  {
+   "id": "service",
+   "type": "backend",
+   "icon": "server",
+   "label": "sesp-service",
+   "sublabel": "Rules, edits and saving",
+   "row": 1,
+   "col": 1,
+   "detail": "The heart of the app: what may change, unsaved edits, copying, masters, saving, search and AI suggestions.",
+   "sources": [
+    {
+     "path": "crates/sesp-service/src/lib.rs",
+     "line": 1
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-service.html",
+     "label": "sesp-service",
+     "diagram_type": "architecture"
+    }
+   ]
+  },
+  {
+   "id": "schema",
+   "type": "backend",
+   "icon": "filter",
+   "label": "sesp-schema",
+   "sublabel": "Bytes to fields and back",
+   "row": 1,
+   "col": 2,
+   "detail": "Turns the bytes of one field into named values, and a new value back into bytes.",
+   "sources": [
+    {
+     "path": "crates/sesp-schema/src/lib.rs",
+     "line": 52
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-schema.html",
+     "label": "sesp-schema",
+     "diagram_type": "architecture"
+    }
+   ]
+  },
+  {
+   "id": "ai",
+   "type": "external",
+   "icon": "ai",
+   "label": "AI app",
+   "sublabel": "Such as Claude Desktop",
+   "row": 1,
+   "col": 3,
+   "detail": "Can read and suggest. It cannot save."
+  },
+  {
+   "id": "format",
+   "type": "backend",
+   "icon": "tool",
+   "label": "sesp-format",
+   "sublabel": "Structure of a plugin",
+   "row": 2,
+   "col": 1,
+   "detail": "Finds records in the bytes of a plugin, and builds new bytes with changes. It does not write files.",
+   "sources": [
+    {
+     "path": "crates/sesp-format/src/lib.rs",
+     "line": 78
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-format.html",
+     "label": "sesp-format",
+     "diagram_type": "architecture"
+    }
+   ]
+  },
+  {
+   "id": "defs",
+   "type": "database",
+   "icon": "bookmark",
+   "label": "sesp-definitions",
+   "sublabel": "What each record contains",
+   "row": 2,
+   "col": 2,
+   "detail": "The knowledge about Skyrim: names, layouts and links of every record type. Data only.",
+   "sources": [
+    {
+     "path": "crates/sesp-definitions/src/lib.rs",
+     "line": 25
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-definitions.html",
+     "label": "sesp-definitions",
+     "diagram_type": "architecture"
+    }
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "you-desktop",
+   "from": "you",
+   "to": "desktop",
+   "label": "Click, type",
+   "variant": "emphasis"
+  },
+  {
+   "id": "desktop-service",
+   "from": "desktop",
+   "to": "service",
+   "label": "Ask and change",
+   "detail": "Reading, checking and saving run in the background, so the window does not freeze.",
+   "citations": [
+    {
+     "path": "crates/sesp-desktop/src/main.rs",
+     "line": 702
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "service-files",
+   "from": "service",
+   "to": "files",
+   "label": "Read; save",
+   "detail": "A file is written only when you save, and a backup is made first.",
+   "citations": [
+    {
+     "path": "crates/sesp-service/src/draft_export/session.rs",
+     "line": 160
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "service-schema",
+   "from": "service",
+   "to": "schema",
+   "label": "Decode fields",
+   "citations": [
+    {
+     "path": "crates/sesp-service/src/lib.rs",
+     "line": 2286
+    }
+   ]
+  },
+  {
+   "id": "service-format",
+   "from": "service",
+   "to": "format",
+   "label": "Parse, rewrite",
+   "citations": [
+    {
+     "path": "crates/sesp-service/src/lib.rs",
+     "line": 316
+    }
+   ]
+  },
+  {
+   "id": "schema-defs",
+   "from": "schema",
+   "to": "defs",
+   "label": "Look up",
+   "citations": [
+    {
+     "path": "crates/sesp-schema/src/lib.rs",
+     "line": 53
+    }
+   ]
+  },
+  {
+   "id": "ai-mcp",
+   "from": "ai",
+   "to": "mcp",
+   "label": "Question",
+   "citations": [
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 201
+    }
+   ]
+  },
+  {
+   "id": "mcp-ipc",
+   "from": "mcp",
+   "to": "ipc",
+   "label": "Pass on",
+   "citations": [
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 182
+    }
+   ],
+   "variant": "security"
+  },
+  {
+   "id": "ipc-desktop",
+   "from": "ipc",
+   "to": "desktop",
+   "label": "Ask the app",
+   "detail": "Only while AI access is on.",
+   "citations": [
+    {
+     "path": "crates/sesp-desktop/src/views/ai_access.rs",
+     "line": 266
+    }
+   ],
+   "variant": "security"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "How to read this",
+   "items": [
+    "Click a crate to open its own page. Click other boxes for an explanation.",
+    "Follow the bold arrows first: that is a normal edit and save."
+   ]
+  },
+  {
+   "dot": "rose",
+   "title": "AI",
+   "items": [
+    "An AI app reaches your plugins only through the running app.",
+    "Its suggestions wait until you approve them."
+   ]
+  }
+ ]
+}

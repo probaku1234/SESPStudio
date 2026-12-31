@@ -1,0 +1,94 @@
+{
+ "modules": {
+  "groups": {
+   "ui/app": [
+    "crates/sesp-desktop/src/main.rs",
+    "crates/sesp-desktop/src/language.rs",
+    "crates/sesp-desktop/src/views/mod.rs",
+    "crates/sesp-desktop/src/views/shell.rs",
+    "crates/sesp-desktop/src/views/menu_bar.rs",
+    "crates/sesp-desktop/src/views/shortcuts.rs",
+    "crates/sesp-desktop/src/views/kit.rs",
+    "crates/sesp-desktop/src/views/labels.rs",
+    "crates/sesp-desktop/src/views/developer.rs"
+   ],
+   "ui/lists": [
+    "crates/sesp-desktop/src/views/plugins.rs",
+    "crates/sesp-desktop/src/views/tree.rs",
+    "crates/sesp-desktop/src/views/trees.rs",
+    "crates/sesp-desktop/src/views/widths.rs",
+    "crates/sesp-desktop/src/views/search.rs",
+    "crates/sesp-desktop/src/views/results.rs",
+    "crates/sesp-desktop/src/views/record_menu.rs",
+    "crates/sesp-desktop/src/views/referrers.rs",
+    "crates/sesp-desktop/src/views/plugin_header.rs"
+   ],
+   "ui/record": [
+    "crates/sesp-desktop/src/views/inspector.rs",
+    "crates/sesp-desktop/src/views/field_tree.rs",
+    "crates/sesp-desktop/src/views/field_filter.rs",
+    "crates/sesp-desktop/src/views/row_edit.rs",
+    "crates/sesp-desktop/src/views/editor.rs",
+    "crates/sesp-desktop/src/views/picker.rs",
+    "crates/sesp-desktop/src/views/keywords.rs",
+    "crates/sesp-desktop/src/views/ingredients.rs",
+    "crates/sesp-desktop/src/views/runs.rs",
+    "crates/sesp-desktop/src/views/pending.rs",
+    "crates/sesp-desktop/src/views/review.rs"
+   ],
+   "ui/windows": [
+    "crates/sesp-desktop/src/views/copy.rs",
+    "crates/sesp-desktop/src/views/masters.rs",
+    "crates/sesp-desktop/src/views/restore.rs",
+    "crates/sesp-desktop/src/views/save.rs",
+    "crates/sesp-desktop/src/views/unsaved.rs",
+    "crates/sesp-desktop/src/views/changes.rs"
+   ],
+   "ui/ai": [
+    "crates/sesp-desktop/src/views/ai_access.rs",
+    "crates/sesp-desktop/src/views/suggestions.rs"
+   ],
+   "core/search": [
+    "crates/sesp-service/src/lib.rs",
+    "crates/sesp-service/src/reference_search.rs",
+    "crates/sesp-service/src/referrers.rs",
+    "crates/sesp-service/src/hierarchy.rs",
+    "crates/sesp-service/src/places.rs",
+    "crates/sesp-service/src/labels.rs",
+    "crates/sesp-service/src/string_files.rs",
+    "crates/sesp-service/src/assets.rs",
+    "crates/sesp-service/src/settings.rs",
+    "crates/sesp-service/src/logs.rs",
+    "crates/sesp-service/src/session.rs",
+    "crates/sesp-service/src/game_files.rs"
+   ],
+   "core/edits": [
+    "crates/sesp-service/src/draft.rs",
+    "crates/sesp-service/src/draft/**"
+   ],
+   "core/save": [
+    "crates/sesp-service/src/draft_export.rs",
+    "crates/sesp-service/src/draft_export/**"
+   ],
+   "core/ai": [
+    "crates/sesp-service/src/query.rs",
+    "crates/sesp-service/src/query/**"
+   ],
+   "format": [
+    "crates/sesp-format/**"
+   ],
+   "schema": [
+    "crates/sesp-schema/**"
+   ],
+   "definitions": [
+    "crates/sesp-definitions/**"
+   ],
+   "ipc": [
+    "crates/sesp-ipc/**"
+   ],
+   "mcp": [
+    "crates/sesp-mcp/**"
+   ]
+  }
+ }
+}

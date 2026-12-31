@@ -1,0 +1,226 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "sesp-mcp: the helper for AI apps",
+  "locale": "en",
+  "output": "sesp-mcp.html",
+  "quality_profile": "showcase",
+  "repository": {
+   "url": "https://github.com/probaku1234/SESPStudio",
+   "revision": "9ef5ebbe9c5bf3263b48be6b48f83e71c6b086fd"
+  },
+  "legend": {
+   "entries": {
+    "backend": {
+     "label": "Code that does the work"
+    },
+    "security": {
+     "label": "Guard for AI access"
+    },
+    "external": {
+     "label": "Outside this crate"
+    }
+   }
+  },
+  "parentHref": "index.html"
+ },
+ "layout": {
+  "mode": "grid"
+ },
+ "components": [
+  {
+   "id": "ai",
+   "type": "external",
+   "icon": "ai",
+   "label": "AI app",
+   "sublabel": "Starts this helper",
+   "row": 1,
+   "col": 0,
+   "detail": "Talks to the helper over standard input and output, with the MCP protocol.",
+   "sources": [
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 347
+    }
+   ]
+  },
+  {
+   "id": "read",
+   "type": "backend",
+   "icon": "eye",
+   "label": "Reading tools",
+   "sublabel": "Search, read, find references",
+   "row": 0,
+   "col": 1,
+   "detail": "list_open_plugins, plugin_contents, search_records, read_record, find_references and list_suggestions.",
+   "sources": [
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 236
+    },
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 255
+    },
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 268
+    }
+   ]
+  },
+  {
+   "id": "suggest",
+   "type": "security",
+   "icon": "waiting",
+   "label": "Suggestion tools",
+   "sublabel": "suggest_changes, suggest_copy",
+   "row": 2,
+   "col": 1,
+   "detail": "They only leave a suggestion. Nothing changes until you approve it.",
+   "sources": [
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 283
+    },
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 301
+    }
+   ]
+  },
+  {
+   "id": "ask",
+   "type": "backend",
+   "icon": "gateway",
+   "label": "Pass it on",
+   "sublabel": "Helper::ask",
+   "row": 1,
+   "col": 2,
+   "detail": "Every tool goes through this one function.",
+   "sources": [
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 177
+    }
+   ]
+  },
+  {
+   "id": "ipc",
+   "type": "security",
+   "icon": "lock",
+   "label": "sesp-ipc",
+   "sublabel": "To the running app",
+   "row": 1,
+   "col": 3,
+   "detail": "The private connection.",
+   "sources": [
+    {
+     "path": "crates/sesp-ipc/src/server.rs",
+     "line": 176
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-ipc.html",
+     "label": "sesp-ipc",
+     "diagram_type": "architecture"
+    }
+   ]
+  },
+  {
+   "id": "error",
+   "type": "external",
+   "icon": "failure",
+   "label": "Clear message",
+   "sublabel": "Closed, or access is off",
+   "row": 2,
+   "col": 3,
+   "detail": "The AI app is told what is wrong and what you can do.",
+   "sources": [
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 190
+    },
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 191
+    }
+   ]
+  }
+ ],
+ "connections": [
+  {
+   "id": "ai-read",
+   "from": "ai",
+   "to": "read",
+   "label": "Read"
+  },
+  {
+   "id": "ai-suggest",
+   "from": "ai",
+   "to": "suggest",
+   "label": "Suggest"
+  },
+  {
+   "id": "read-ask",
+   "from": "read",
+   "to": "ask",
+   "label": "Request",
+   "citations": [
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 212
+    }
+   ]
+  },
+  {
+   "id": "suggest-ask",
+   "from": "suggest",
+   "to": "ask",
+   "label": "Request",
+   "citations": [
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 284
+    }
+   ]
+  },
+  {
+   "id": "ask-ipc",
+   "from": "ask",
+   "to": "ipc",
+   "label": "Question",
+   "citations": [
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 182
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "ask-error",
+   "from": "ask",
+   "to": "error",
+   "label": "No answer",
+   "citations": [
+    {
+     "path": "crates/sesp-mcp/src/main.rs",
+     "line": 190
+    }
+   ],
+   "variant": "dashed"
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Kept small on purpose",
+   "items": [
+    "It opens no plugin and has no rules of its own.",
+    "There is no tool for saving."
+   ]
+  }
+ ]
+}

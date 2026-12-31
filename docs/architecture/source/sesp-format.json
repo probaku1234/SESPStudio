@@ -1,0 +1,264 @@
+{
+ "schema_version": 1,
+ "diagram_type": "architecture",
+ "meta": {
+  "title": "sesp-format: the structure of a plugin",
+  "locale": "en",
+  "output": "sesp-format.html",
+  "quality_profile": "showcase",
+  "repository": {
+   "url": "https://github.com/probaku1234/SESPStudio",
+   "revision": "9ef5ebbe9c5bf3263b48be6b48f83e71c6b086fd"
+  },
+  "legend": {
+   "entries": {
+    "backend": {
+     "label": "Code that does the work"
+    },
+    "database": {
+     "label": "Data it keeps or uses"
+    },
+    "external": {
+     "label": "Outside this crate"
+    }
+   }
+  },
+  "parentHref": "index.html"
+ },
+ "layout": {
+  "mode": "grid"
+ },
+ "components": [
+  {
+   "id": "file",
+   "type": "external",
+   "icon": "doc",
+   "label": "Plugin bytes",
+   "sublabel": "Opened by sesp-service",
+   "row": 0,
+   "col": 0,
+   "detail": "This crate gets bytes. It does not decide which file to open."
+  },
+  {
+   "id": "index",
+   "type": "backend",
+   "icon": "search",
+   "label": "Find records",
+   "sublabel": "index_plugin_cancellable",
+   "row": 0,
+   "col": 1,
+   "detail": "Walks through groups and records and notes where each one starts. It does not unpack them, so it is fast.",
+   "sources": [
+    {
+     "path": "crates/sesp-format/src/lib.rs",
+     "line": 78
+    }
+   ]
+  },
+  {
+   "id": "nodes",
+   "type": "database",
+   "icon": "bookmark",
+   "label": "Record list",
+   "sublabel": "IndexedNode",
+   "row": 0,
+   "col": 2,
+   "detail": "Type, FormID, flags and position of every record.",
+   "sources": [
+    {
+     "path": "crates/sesp-format/src/lib.rs",
+     "line": 53
+    }
+   ]
+  },
+  {
+   "id": "service",
+   "type": "backend",
+   "icon": "server",
+   "label": "sesp-service",
+   "sublabel": "Asks for all of this",
+   "row": 1,
+   "col": 3,
+   "detail": "Uses this crate to read and to prepare a save.",
+   "sources": [
+    {
+     "path": "crates/sesp-service/src/draft_export.rs",
+     "line": 6
+    }
+   ],
+   "drilldowns": [
+    {
+     "href": "sesp-service.html",
+     "label": "sesp-service",
+     "diagram_type": "architecture"
+    }
+   ]
+  },
+  {
+   "id": "details",
+   "type": "backend",
+   "icon": "eye",
+   "label": "Open one record",
+   "sublabel": "read_record_details",
+   "row": 1,
+   "col": 2,
+   "detail": "Unpacks one record and splits it into its fields. At most 16 MiB.",
+   "sources": [
+    {
+     "path": "crates/sesp-format/src/lib.rs",
+     "line": 335
+    }
+   ]
+  },
+  {
+   "id": "newfile",
+   "type": "external",
+   "icon": "download",
+   "label": "New plugin bytes",
+   "sublabel": "In memory",
+   "row": 2,
+   "col": 1,
+   "detail": "sesp-service checks them and writes the file."
+  },
+  {
+   "id": "rewrite",
+   "type": "backend",
+   "icon": "edit",
+   "label": "Rewrite",
+   "sublabel": "rewrite.rs",
+   "row": 2,
+   "col": 2,
+   "detail": "Builds new bytes with the changed records and corrects the group sizes. All other records stay byte for byte.",
+   "sources": [
+    {
+     "path": "crates/sesp-format/src/rewrite.rs",
+     "line": 188
+    },
+    {
+     "path": "crates/sesp-format/src/rewrite.rs",
+     "line": 2
+    }
+   ]
+  },
+  {
+   "id": "strings",
+   "type": "backend",
+   "icon": "globe",
+   "label": "In-game names",
+   "sublabel": "strings.rs, bsa.rs",
+   "row": 1,
+   "col": 1,
+   "detail": "Reads the names of localized plugins from string files or a BSA archive.",
+   "sources": [
+    {
+     "path": "crates/sesp-format/src/strings.rs",
+     "line": 13
+    },
+    {
+     "path": "crates/sesp-format/src/bsa.rs",
+     "line": 23
+    }
+   ]
+  },
+  {
+   "id": "bsa",
+   "type": "external",
+   "icon": "bucket",
+   "label": "String files",
+   "sublabel": "Loose or in a BSA",
+   "row": 1,
+   "col": 0,
+   "detail": "Plugins such as Skyrim.esm keep their names here."
+  }
+ ],
+ "connections": [
+  {
+   "id": "file-index",
+   "from": "file",
+   "to": "index",
+   "label": "Walk through",
+   "variant": "emphasis"
+  },
+  {
+   "id": "index-nodes",
+   "from": "index",
+   "to": "nodes",
+   "label": "Note places",
+   "variant": "emphasis"
+  },
+  {
+   "id": "nodes-service",
+   "from": "nodes",
+   "to": "service",
+   "label": "List",
+   "citations": [
+    {
+     "path": "crates/sesp-service/src/lib.rs",
+     "line": 316
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "service-details",
+   "from": "service",
+   "to": "details",
+   "label": "One record",
+   "citations": [
+    {
+     "path": "crates/sesp-service/src/lib.rs",
+     "line": 494
+    }
+   ]
+  },
+  {
+   "id": "service-rewrite",
+   "from": "service",
+   "to": "rewrite",
+   "label": "Changes",
+   "citations": [
+    {
+     "path": "crates/sesp-service/src/draft_export.rs",
+     "line": 6
+    }
+   ],
+   "variant": "emphasis"
+  },
+  {
+   "id": "rewrite-newfile",
+   "from": "rewrite",
+   "to": "newfile",
+   "label": "Build",
+   "variant": "emphasis"
+  },
+  {
+   "id": "bsa-strings",
+   "from": "bsa",
+   "to": "strings",
+   "label": "Read",
+   "citations": [
+    {
+     "path": "crates/sesp-service/src/string_files.rs",
+     "line": 124
+    }
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "dot": "emerald",
+   "title": "Safety",
+   "items": [
+    "Damaged sizes and huge records are refused, not guessed.",
+    "It never writes to disk."
+   ]
+  },
+  {
+   "dot": "amber",
+   "title": "Names",
+   "items": [
+    "The names go back to sesp-service too, through string_files.rs."
+   ]
+  }
+ ]
+}
