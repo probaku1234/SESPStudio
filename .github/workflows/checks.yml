@@ -1,0 +1,66 @@
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch replaces a run that is still going.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  quick:
+    name: Formatting and feature map
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install
+      - name: Formatting
+        run: cargo fmt --all -- --check
+      - name: Test the script
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test_scenarios_test.py
+      - name: Test list and feature map
+        if: ${{ !cancelled() }}
+        run: python3 scripts/test_scenarios.py --check
+
+  windows:
+    name: Clippy, tests and coverage on Windows
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      NEXTEST_PROFILE: ci
+    steps:
+      - name: Keep line endings as they are in the repository
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Rust
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+        with:
+          cache-on-failure: true
+      - uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd # v2.91.13
+        with:
+          tool: cargo-nextest,cargo-llvm-cov
+      - name: Clippy
+        run: cargo clippy --locked --workspace --all-targets --all-features -- -D warnings
+      # Also runs when Clippy found something, so that one run shows everything.
+      - name: Tests and coverage
+        if: ${{ !cancelled() }}
+        run: cargo llvm-cov nextest --locked --workspace --all-features --fail-under-lines 95.01 --fail-under-functions 95.01
+      - name: Doc tests
+        if: ${{ !cancelled() }}
+        run: cargo test --locked --workspace --doc --all-features
