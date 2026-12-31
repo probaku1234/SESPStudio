@@ -4,7 +4,7 @@
 
 - Name: SESPstudio. Repository: sespstudio.
 - Rust native desktop app with GPUI; Windows-first, Skyrim SE/AE.
-- Purpose: commonly used editing tasks rather than complete xEdit compatibility; ultimately let AI assist real modding via MCP.
+- Purpose: commonly used editing tasks first, starting with outfits ([MVP.md](MVP.md)), and broad SSEEdit compatibility in the long term. AI can assist real modding via MCP.
 - MO2 launch workflow, plugin selection by checkbox, familiar record browsing and editing.
 - Extensive unit/integration tests and coverage strictly above 95%; cargo-nextest plus coverage instrumentation.
 - Performance is a foundational requirement.
@@ -26,11 +26,12 @@
 | F10 | ESL | Inspect existing light plugins; check eligibility; support traditional and extended rules when compatible; compact new records and remap references; report dependents and external asset/save risks; set ESL flag as a distinct validated operation. |
 | F11 | AI/MCP | Expose structured read and proposed mutation tools; share loaded workspace with desktop; stage changes and show before/after diffs, new records, dependencies, remapped IDs, warnings. Approve/reject before applying and explicitly save. |
 | F12 | Recovery | Undo/redo and transaction rollback; optimistic revision checks; backups; do not overwrite externally changed files. |
-| F13 | Performance | Indexed lookup, lazy decoding, virtualized tree/table, bounded cache, responsive background processing, repeatable benchmarks; see TESTING.md. |
+| F13 | Performance | Indexed lookup, lazy decoding, virtualized tree/table, bounded cache, responsive background processing, repeatable benchmarks; see [TESTING.md](TESTING.md). |
 
-## Initial record decoding scope (proposal)
+## Links must be known first
 
-Start with TES4/HEDR, ARMO, ARMA, WEAP, NPC_, TXST and HDPT where useful. Include enough field/schema definitions to reliably interpret selected records and FormID references. Other types may initially be browsable as raw data. Coverage of data formats is distinct from code line coverage. An operation that requires complete reference analysis must refuse to proceed until it can establish it for the affected plugins.
+An operation that needs every link of a plugin, such as removing masters or changing FormIDs, must
+refuse to run until all links of the affected plugins are known. Showing a record type does not mean that its links are known.
 
 ## ESL / allocation details
 
@@ -42,12 +43,11 @@ Start with TES4/HEDR, ARMO, ARMA, WEAP, NPC_, TXST and HDPT where useful. Includ
 
 ## Non-goals for initial release
 
-Version 0.1 aims to show every record type that SSEEdit knows, and to edit the common ones; see ROADMAP.md. The app has English and Korean texts. Not planned for it: full xEdit feature parity, conflict-resolution UI, ITM/UDR auto-cleaning, LOD generation, Pascal scripting, other Bethesda games, Skyrim VR, save editing, remote distribution, and automatic rewriting of external assets. No integrated LLM provider is required: MCP clients provide AI.
+Version 0.1 shows every record type that SSEEdit knows, edits the common ones, and has English and Korean texts; see [ROADMAP.md](ROADMAP.md). Not planned for it: full xEdit feature parity, conflict-resolution UI, ITM/UDR auto-cleaning, LOD generation, Pascal scripting, other Bethesda games, Skyrim VR, save editing, remote distribution, and automatic rewriting of external assets. No integrated LLM provider is required: MCP clients provide AI.
 
 ## Open decisions
 
-Exact GPUI release, schema format, IPC protocol, save/replace behavior through USVFS, supported Skyrim runtime profiles, complete record coverage, UI test automation and benchmark budgets need validation. Selection presets, batch operations and extra filters are useful proposals. Copy-as-override is distinct and not required initially.
-
-## Current product direction
-
-The agreed outfit-creation MVP and broad long-term SSEEdit compatibility goal are defined in [MVP.md](MVP.md). Where older proposals in this document differ, the MVP direction takes precedence. The UI mockup is a design prototype, not implemented application behavior.
+- Which Skyrim runtime versions are supported
+- The performance budgets in [TESTING.md](TESTING.md), which are not yet checked against real use
+- Saved plugin selections, and changing many records at once
+- A dark theme

@@ -1,6 +1,22 @@
 # Agent instructions for SESPstudio
 
-Read README.md and all documents under docs/ before implementation. Requirements describe the requested behavior; architecture and roadmap contain proposals to validate. Do not silently expand scope or make irreversible changes.
+Do not silently expand scope or make irreversible changes.
+
+## What to read first
+
+Always read README.md and docs/MISTAKES.md. Then read only what the task touches:
+
+| Task | Read |
+| --- | --- |
+| Change what a record or field can do | docs/SUPPORT_STATUS.md, docs/ARCHITECTURE.md, crates/sesp-definitions/README.md |
+| Copy, masters, FormIDs, saving, backups | docs/SUPPORT_STATUS.md, docs/ARCHITECTURE.md, docs/REQUIREMENTS.md |
+| Change a screen or a text | docs/UI_DESIGN.md, docs/design-system.html |
+| Change AI access | docs/AI_ACCESS.md, docs/ARCHITECTURE.md |
+| Add or change tests | docs/TESTING.md |
+| Choose or plan work | docs/tickets/, docs/ROADMAP.md, docs/REQUIREMENTS.md |
+| Write documentation | docs/README.md |
+
+Look through the file names in docs/adr/ and docs/research/, and open those that fit.
 
 ## Development rules
 
@@ -26,6 +42,10 @@ Read README.md and all documents under docs/ before implementation. Requirements
 
 See docs/TESTING.md for commands and scope. Performance is a first-class requirement: benchmark critical changes; avoid eager full decoding and blocking the UI; bound memory/cache growth.
 
+## Documentation
+
+Follow docs/README.md: it says where each kind of information goes. Replace outdated statements instead of adding new ones below them. Our tasks and postponed work go in docs/tickets/, which is private: never commit it or open GitHub issues for our own plans. GitHub Issues are for reports from users. Decisions go in docs/adr/, findings in docs/research/.
+
 ## Past mistakes
 
 Read docs/MISTAKES.md before starting work and check its closing list before saying that work is done. Add every new bug that a mistake caused.
@@ -36,4 +56,4 @@ Read docs/MISTAKES.md before starting work and check its closing list before say
 2. Meaningful unit/integration and regression tests as applicable.
 3. Quality gates pass; unexecuted platform checks clearly disclosed.
 4. No known corruption risks or unexplained performance regressions.
-5. Relevant documentation updated.
+5. Relevant documentation updated as docs/README.md says.

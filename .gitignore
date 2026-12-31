@@ -5,6 +5,9 @@
 /Claude outputs/
 /.ccgui/
 
+# Private tickets: this repository is public
+/docs/tickets/
+
 # Made from docs/architecture/source, and large
 /docs/architecture/*.html
 

@@ -25,7 +25,7 @@ Ask Claude for a change, such as "Make the armors of this plugin weigh half as m
 - A change is checked when it is suggested and again when it is approved. If the value is no longer what the window shows, it is not changed, and the window shows the new situation.
 - If one change of a group is wrong, none of the group is suggested, and Claude is told why.
 - A new suggestion for the same value replaces one that waits. At most 100 can wait, and 128 fields can have unsaved changes.
-- What can be suggested: EditorIDs, names, descriptions, numbers, flags, model and texture paths, race, armature and other links that the editor can change, armor keywords, and the values of existing alternate textures. Texts are limited to ASCII, as in the editor.
+- What can be suggested: EditorIDs, names, descriptions, numbers, flags, model and texture paths, race, armature and other links that the editor can change, armor keywords, and the values of existing alternate textures. Names and descriptions take any letters; EditorIDs and paths are ASCII only, as in the editor.
 - What cannot: adding a field, adding or removing alternate textures, removing records, and links to a plugin that is not a master yet.
 - Plugins of the game cannot be changed, see [SUPPORT_STATUS.md](SUPPORT_STATUS.md).
 - Copies follow the rules of the copy window: armor, armor addon and texture set records only, up to 128 at once, into an `.esp` plugin. The window shows the old and new EditorIDs, the links between the new records, the masters, and linked records that are not part of the copy. A copy is approved or rejected as a whole and is one step in **History**.
