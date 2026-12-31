@@ -33,6 +33,8 @@ Say what you are trying to make, the record types involved, and how you do it to
    cargo test --doc --all-features
    ```
 
+   GitHub runs these and the coverage check for every pull request.
+
 5. Open a pull request. Say what you tested and what you did not, for example on Windows, through MO2 or against SSEEdit.
 
 ### Rules that matter most

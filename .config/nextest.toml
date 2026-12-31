@@ -1,0 +1,3 @@
+# Used on GitHub: show every failing test, not only the first.
+[profile.ci]
+fail-fast = false

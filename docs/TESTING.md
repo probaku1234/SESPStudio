@@ -23,7 +23,17 @@ cargo llvm-cov nextest --workspace --all-features --html
 
 The manifest check runs after building `sesp-desktop` on Windows and requires the Windows SDK manifest tool. It checks the built executable for the Common Controls v6 activation required by the GPUI Windows backend.
 
-95.01 is a practical minimum strictly greater than 95.00. Check crate-level gates via per-package coverage runs or aggregate JSON by package; workspace aggregate alone is insufficient. Nextest does not run doctests; use separate command. If coverage of doctests is required, merge coverage according to [nextest docs](https://nexte.st/docs/integrations/test-coverage/) and [llvm-cov](https://github.com/taiki-e/cargo-llvm-cov). CI should run Windows target checks, quality gates and retain HTML/LCOV reports. Validate feature combinations rather than blindly enabling incompatible features.
+95.01 is a practical minimum strictly greater than 95.00. Check crate-level gates via per-package coverage runs or aggregate JSON by package; workspace aggregate alone is insufficient. Nextest does not run doctests; use separate command. If coverage of doctests is required, merge coverage according to [nextest docs](https://nexte.st/docs/integrations/test-coverage/) and [llvm-cov](https://github.com/taiki-e/cargo-llvm-cov). Validate feature combinations rather than blindly enabling incompatible features.
+
+## Automatic checks on GitHub
+
+`.github/workflows/checks.yml` runs on every push and pull request. On Windows: Clippy, all tests with coverage, and doc tests.
+On Linux, because it is quicker: formatting, and the script below. It shows every failing test, not only the first.
+
+It does not check coverage for each crate, the built program's manifest, or the test that opens the real window. It cannot check anything in the game, in SSEEdit
+or through MO2.
+
+`rust-toolchain.toml` fixes the Rust version for GitHub and for every PC. When changing it, run Clippy first and change the version in README.md.
 
 ## Which tests cover what
 

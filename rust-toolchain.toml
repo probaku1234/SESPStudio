@@ -1,0 +1,5 @@
+# One version for everyone, so that a new Rust release cannot break the checks by surprise.
+# Change README.md with it.
+[toolchain]
+channel = "1.95.0"
+components = ["rustfmt", "clippy", "llvm-tools"]
