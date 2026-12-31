@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <!-- The icon for 16 pixels: 16 units are one pixel. -->
+  <path d="M64 72H32L0 104V160L16 192L32 144L64 128Z" fill="#d9cba8"/>
+  <path d="M192 72H224L256 104V160L240 192L224 144L192 128Z" fill="#a08d62"/>
+  <path d="M128 0L88 16L56 64V192L96 256H160L200 192V64L168 16Z" fill="#14171b"/>
+  <path d="M128 8L92 24L64 68V112H128Z" fill="#8b939a"/>
+  <path d="M128 8L164 24L192 68V112H128Z" fill="#5d666e"/>
+  <path d="M64 96H128V128H64Z" fill="#c3c9ce"/>
+  <path d="M192 96H128V128H192Z" fill="#7d868e"/>
+  <path d="M64 160L112 176V240H98L64 188Z" fill="#8b939a"/>
+  <path d="M192 160L144 176V240H158L192 188Z" fill="#5d666e"/>
+  <path d="M112 8H128V192H112Z" fill="#e4e7e9"/>
+  <path d="M144 8H128V192H144Z" fill="#a3abb1"/>
+  <path d="M256 112H224L128 208V256H160L208 224L256 176Z" fill="#14171b"/>
+  <path d="M256 128H232L160 200V216L176 208Z" fill="#7cbcf0"/>
+  <path d="M256 128V168L216 208H176V200Z" fill="#3a86c8"/>
+  <path d="M160 208H176V224L152 248H136V232Z" fill="#efe6cf"/>
+</svg>
