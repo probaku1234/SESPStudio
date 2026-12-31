@@ -16,6 +16,7 @@ people and AI agents alike.
 | How do I test, and which gates must pass? | [TESTING.md](TESTING.md) |
 | What should a feature do, how do I try it, and which test proves it? | [FEATURE_MAP.md](FEATURE_MAP.md) |
 | What does each test do? | [TEST_SCENARIOS.md](TEST_SCENARIOS.md), made by a script: do not edit it |
+| How are changes merged, and how is a release made? | [CONTRIBUTING.md](../CONTRIBUTING.md) |
 | How does AI access work? | [AI_ACCESS.md](AI_ACCESS.md) |
 | Which mistakes must not happen again? | [MISTAKES.md](MISTAKES.md) |
 | Why was it decided this way? | [adr/](adr/), one file per decision |

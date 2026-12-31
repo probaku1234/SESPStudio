@@ -27,11 +27,14 @@ The manifest check runs after building `sesp-desktop` on Windows and requires th
 
 ## Automatic checks on GitHub
 
-`.github/workflows/checks.yml` runs on every push and pull request. On Windows: Clippy, all tests with coverage, and doc tests.
+`.github/workflows/checks.yml` runs for every pull request, for every change to `main`, and before a release is built. On Windows: Clippy, all tests with coverage, and doc tests.
 On Linux, because it is quicker: formatting, and the script below. It shows every failing test, not only the first.
 
-It does not check coverage for each crate, the built program's manifest, or the test that opens the real window. It cannot check anything in the game, in SSEEdit
+It does not check coverage for each crate, or the test that opens the real window. It cannot check anything in the game, in SSEEdit
 or through MO2.
+
+`.github/workflows/release.yml` builds the release zip and checks the program's manifest. It also runs, without making a release,
+for a pull request that changes the packaging. [CONTRIBUTING.md](../CONTRIBUTING.md#make-a-release) says how to use it.
 
 `rust-toolchain.toml` fixes the Rust version for GitHub and for every PC. When changing it, run Clippy first and change the version in README.md.
 

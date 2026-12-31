@@ -1,8 +1,9 @@
 [package]
 name = "sesp-schema"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
 publish = false
+license.workspace = true
 
 [dependencies]
 sesp-definitions = { path = "../sesp-definitions" }
