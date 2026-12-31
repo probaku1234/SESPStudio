@@ -74,7 +74,9 @@ impl Current {
     ) -> io::Result<Self> {
         Ok(match edits.of(name) {
             Some(request) => {
-                let plan = prepare_export(root, request, cancel)?;
+                // Without the size check: edits that are too large can still be read and
+                // replaced by a backup.
+                let plan = merge_edits(root, request, cancel)?;
                 Self {
                     stored: plan.source,
                     edited: Some(plan.output),
@@ -246,8 +248,26 @@ fn read_source(root: &Path, name: &str, cancel: &AtomicBool) -> io::Result<Vec<u
     }
     Ok(source)
 }
+/// `read_source` refuses anything larger, so a larger result could not be edited again.
+fn check_size(output: &[u8]) -> io::Result<()> {
+    if output.len() as u64 > MAX_SOURCE {
+        return Err(bad(
+            "this would make the plugin larger than 64 MiB, the largest size that can be edited",
+        ));
+    }
+    Ok(())
+}
 /// Build and validate the entire copy before asking the user for a destination.
 pub fn prepare_export(
+    root: &Path,
+    request: &ExportRequest,
+    cancel: &AtomicBool,
+) -> io::Result<ExportPlan> {
+    let plan = merge_edits(root, request, cancel)?;
+    check_size(&plan.output)?;
+    Ok(plan)
+}
+fn merge_edits(
     root: &Path,
     request: &ExportRequest,
     cancel: &AtomicBool,

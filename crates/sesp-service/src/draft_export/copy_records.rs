@@ -5,7 +5,7 @@
 //! EditorID and stays the same record: its FormID names the same plugin and object.
 use super::{
     Current, ExportPlan, MasterAddition, SKYRIM_GROUP_ORDER, SessionEdits, add_missing_masters,
-    allocate_fresh_form_id, bad, check, missing_group_insertion, valid_new_plugin_name,
+    allocate_fresh_form_id, bad, check, check_size, missing_group_insertion, valid_new_plugin_name,
 };
 use crate::{Plugin, RelativeReference, draft::DraftSource, open_plugin, read_plugin};
 use sesp_format::{
@@ -1058,6 +1058,7 @@ fn prepare(
     } else {
         rewrite_records(&staged, &changes, || cancel.load(Ordering::Relaxed))?
     };
+    check_size(&output)?;
     let expected_nodes = nodes.len() + added as usize;
     verify(
         &output,
@@ -2256,6 +2257,120 @@ mod tests {
         let left = fs::read_dir(&root).unwrap();
         let mut names = left.map(|entry| entry.unwrap().file_name().into_string().unwrap());
         assert!(!names.any(|name| name.contains("sesp-save")));
+    }
+
+    const LIMIT: usize = crate::draft_export::MAX_SOURCE as usize;
+
+    /// Fill `source.esp` with other records until the file has exactly this size.
+    fn pad(session: &Session, size: usize) -> Vec<u8> {
+        let mut bytes = session.fixture.source.clone();
+        let mut left = size - bytes.len() - 24;
+        bytes.extend(b"GRUP");
+        bytes.extend((left as u32 + 24).to_le_bytes());
+        bytes.extend(b"MISC");
+        bytes.extend([0; 12]);
+        let mut id = 0x0200_5000_u32;
+        while left > 0 {
+            // A record header and a field header take 30 bytes.
+            let mut take = left.min(60_030);
+            if (1..30).contains(&(left - take)) {
+                take -= 30;
+            }
+            bytes.extend(b"MISC");
+            bytes.extend((take as u32 - 24).to_le_bytes());
+            bytes.extend([0; 4]);
+            bytes.extend(id.to_le_bytes());
+            bytes.extend([0; 8]);
+            bytes.extend(sub(b"ZZZZ", &vec![0; take - 30]));
+            left -= take;
+            id += 1;
+        }
+        // The header counts the new group and its records, and names the next free ID.
+        let count = read_u32(&bytes, 34).unwrap() + id - 0x0200_5000 + 1;
+        bytes[34..38].copy_from_slice(&count.to_le_bytes());
+        bytes[38..42].copy_from_slice(&(id & 0xff_ffff).to_le_bytes());
+        assert_eq!(bytes.len(), size);
+        fs::write(session.root().join("source.esp"), &bytes).unwrap();
+        bytes
+    }
+
+    #[test]
+    fn an_edit_that_makes_a_plugin_too_large_is_not_saved() {
+        use crate::draft_export::{list_backups, prepare_export, prepare_restore};
+        let mut session = Session::new();
+        let root = session.root().to_owned();
+        let out = session.fixture.out.clone();
+        let original = pad(&session, LIMIT - 10);
+        let too_large = |error: io::Error| {
+            assert!(error.to_string().contains("larger than 64 MiB"), "{error}");
+        };
+
+        // One byte too many: nothing is written, and the edit stays.
+        session.rename("source.esp", "Body", &"B".repeat(15));
+        too_large(session.save("source.esp").unwrap_err());
+        let request = session.work.export_request("source.esp").unwrap();
+        let prepared = prepare_export(&root, &request, &session.stop);
+        // `unwrap_err` would print the whole plugin.
+        too_large(prepared.err().unwrap());
+        assert_eq!(session.disk("source.esp"), original);
+        assert!(list_backups(&out, "source.esp").unwrap().is_empty());
+        assert_eq!(session.work.len(), 1);
+
+        // Exactly the limit works, and the file can still be read for editing.
+        assert!(session.work.undo().unwrap());
+        session.rename("source.esp", "Body", &"B".repeat(14));
+        session.save("source.esp").unwrap();
+        session.work.forget_plugin("source.esp").unwrap();
+        assert_eq!(session.bytes("source.esp").len(), LIMIT);
+
+        // Edits that are too large do not stand in the way of a backup.
+        session.rename("source.esp", &"B".repeat(14), &"B".repeat(15));
+        let restore = |session: &Session| {
+            let backup = list_backups(&out, "source.esp").unwrap().remove(0);
+            let edits = session.work.session_edits().unwrap();
+            prepare_restore(&root, "source.esp", &backup, &edits, &session.stop)
+        };
+        let plan = restore(&session).unwrap();
+        let note = "restored".to_owned();
+        session.work.apply_restore(&root, &plan, note).unwrap();
+        assert_eq!(session.bytes("source.esp"), original);
+        // A backup that is too large itself is refused.
+        let directory = out.join("SESPstudio").join("backups");
+        let backup = fs::read_dir(directory).unwrap().next().unwrap().unwrap();
+        let file = fs::OpenOptions::new().write(true).open(backup.path());
+        file.unwrap().set_len(LIMIT as u64 + 1).unwrap();
+        let error = restore(&session).unwrap_err().to_string();
+        assert!(error.contains("64 MiB"), "{error}");
+    }
+
+    #[test]
+    fn a_copy_that_makes_a_plugin_too_large_is_refused() {
+        let mut session = Session::new();
+        let same = CopyTarget::Same;
+        let (plan, _) = session
+            .copy("source.esp", &[("Body", "Body_B")], &same)
+            .unwrap();
+        let growth = plan.output_size() - plan.original_size();
+        let original = pad(&session, LIMIT - growth);
+
+        let error = session
+            .copy("source.esp", &[("Body", "Body_BB")], &same)
+            .err()
+            .unwrap();
+        assert!(error.to_string().contains("larger than 64 MiB"), "{error}");
+        assert_eq!(session.state("source.esp"), None);
+
+        // One byte less fits, and then there is no room for an edit.
+        session.add("source.esp", &[("Body", "Body_B")], &same);
+        assert_eq!(session.bytes("source.esp").len(), LIMIT);
+        session.rename("source.esp", "Body", "Body2");
+        let error = session.save("source.esp").unwrap_err();
+        assert!(error.to_string().contains("larger than 64 MiB"), "{error}");
+        assert_eq!(session.disk("source.esp"), original);
+        assert_eq!(session.state("source.esp"), Some(SessionState::Changed));
+        assert!(session.work.undo().unwrap());
+        session.save("source.esp").unwrap();
+        assert_eq!(session.disk("source.esp").len(), LIMIT);
     }
 
     #[test]

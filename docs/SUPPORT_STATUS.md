@@ -160,7 +160,9 @@ whether a master was listed only to control load order. *Automated tests only.*
   values came back and were marked. It needs all masters in Data. Backups are matched by filename
   only, so those of another profile are listed too. It lists at most 500 records, and 50 values for each.
 - To restore a plugin that is missing or cannot be read, copy its `.bak` file by hand.
-- Plugins above 64 MiB cannot be edited, copied from or restored.
+- Plugins above 64 MiB cannot be edited, copied from or restored. A copy, edit or master cleanup that would make
+  a plugin larger than that is refused. For edits this is known only when saving; they are kept. *Automated tests
+  only*, 2026-12-31; no test covers it for a master cleanup.
 
 ## Plugins of the game
 

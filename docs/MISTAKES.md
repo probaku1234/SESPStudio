@@ -23,6 +23,12 @@ hand. Older bugs may be missing.
 | Parts of quests, scenes, packages and races stood loose or in the wrong group. | Flattened alternative layouts and assumed a field code appears once. | Test repeated field codes, alternatives and stray fields, and count loose fields on a copy of `Skyrim.esm`. |
 | Some list entries showed raw bytes, and condition values that are not links were treated as links. | Assumed one shape for every list and parameter. | Test each shape: one field or several, and each kind of parameter. |
 
+## Saving
+
+| Bug | The mistake | Do this from now on |
+|---|---|---|
+| A plugin just below 64 MiB was saved larger than that, and could then not be edited or restored in the app. | Checked the size when reading a plugin, but not what the app makes itself. | A limit on what the app can read also applies to what it writes. Test exactly the limit and one byte more. |
+
 ## The window
 
 | Bug | The mistake | Do this from now on |

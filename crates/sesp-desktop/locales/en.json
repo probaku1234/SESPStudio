@@ -820,6 +820,7 @@
 "this plugin has nothing to save": "this plugin has nothing to save",
 "the plugin changed while saving; try again": "the plugin changed while saving; try again",
 "another program changed the file since it was read": "another program changed the file since it was read",
+"this would make the plugin larger than 64 MiB, the largest size that can be edited": "this would make the plugin larger than 64 MiB, the largest size that can be edited",
 "plugin exceeds the 64 MiB copy-export limit": "plugin exceeds the 64 MiB copy-export limit",
 "choose a directory outside the game Data directory": "choose a directory outside the game Data directory",
 "reference target has the wrong record type": "reference target has the wrong record type",

@@ -2,7 +2,7 @@
 //!
 //! A master is only removable when every record, subrecord and header field of the
 //! plugin has a verified reference layout. Anything else is reported as a blocker.
-use super::{ExportPlan, check, read_source, translate_reference};
+use super::{ExportPlan, check, check_size, read_source, translate_reference};
 use crate::{Plugin, open_plugin, read_plugin};
 use sesp_format::{
     IndexedNode, NodeHeader, RECORD_HEADER_SIZE,
@@ -484,6 +484,8 @@ pub fn prepare_master_cleanup(
         }
     }
     let output = without_masters(&output, &removed)?;
+    // Removing masters saves bytes, but recompressed records can need more.
+    check_size(&output)?;
 
     let (_, cleaned) = read_plugin(context.name.clone(), Cursor::new(&output))?;
     if cleaned.masters != masters

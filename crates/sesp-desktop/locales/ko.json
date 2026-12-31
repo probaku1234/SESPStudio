@@ -820,6 +820,7 @@
 "this plugin has nothing to save": "이 플러그인은 저장할 것이 없습니다",
 "the plugin changed while saving; try again": "저장하는 동안 플러그인이 바뀌었습니다. 다시 시도하세요",
 "another program changed the file since it was read": "파일을 읽은 뒤에 다른 프로그램이 바꾸었습니다",
+"this would make the plugin larger than 64 MiB, the largest size that can be edited": "이렇게 하면 플러그인이 편집할 수 있는 최대 크기인 64 MiB를 넘습니다",
 "plugin exceeds the 64 MiB copy-export limit": "플러그인이 사본 내보내기 한도 64 MiB를 넘습니다",
 "choose a directory outside the game Data directory": "게임 Data 폴더 밖의 폴더를 고르세요",
 "reference target has the wrong record type": "참조 대상의 레코드 종류가 맞지 않습니다",
