@@ -266,7 +266,7 @@ pub fn suggest_loose_assets(
             continue;
         }
         let folder = metadata.is_dir();
-        if !folder && !(metadata.is_file() && kind.has_extension(&name)) {
+        if !(folder || metadata.is_file() && kind.has_extension(&name)) {
             continue;
         }
         let mut path = if leading.is_empty() {

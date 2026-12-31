@@ -497,7 +497,7 @@ impl Differ<'_> {
             let count = found.len();
             compare(&name, before, after, found);
             // Something differs that has no readable form.
-            if found.len() == count && old != new && !(complete && !same_masters) {
+            if found.len() == count && old != new && (same_masters || !complete) {
                 if list {
                     reordered(found);
                     continue;
