@@ -1,4 +1,4 @@
-//! Shared colors and small widgets taken from the approved mockup.
+//! Shared colors and small widgets. docs/design-system.html shows them.
 
 use gpui::{ElementId, SharedString, Stateful, div, prelude::*, px, rgb};
 
@@ -8,17 +8,26 @@ pub(crate) const PANEL: u32 = 0xffffff;
 pub(crate) const HEADER: u32 = 0x243b55;
 pub(crate) const HEADER_MUTED: u32 = 0xcad9eb;
 pub(crate) const HEADER_BADGE: u32 = 0x425c77;
+pub(crate) const HEADER_ON: u32 = 0x8fe3a8;
 pub(crate) const TOOLBAR: u32 = 0xf7f9fc;
 pub(crate) const LINE: u32 = 0xced8e4;
 pub(crate) const ROW_LINE: u32 = 0xe7ecf1;
 pub(crate) const HEAD: u32 = 0xf2f5f8;
-pub(crate) const HEAD_INK: u32 = 0x66798d;
-pub(crate) const MUTED: u32 = 0x7a8da1;
+pub(crate) const MUTED: u32 = 0x56697d;
 pub(crate) const PRIMARY: u32 = 0x246499;
+pub(crate) const PRIMARY_DARK: u32 = 0x1c547f;
 pub(crate) const SELECTED: u32 = 0xdcecfb;
 pub(crate) const HINT: u32 = 0xf1f6fb;
 pub(crate) const STATUS: u32 = 0xe8eef5;
-pub(crate) const WARN: u32 = 0xa65b19;
+pub(crate) const WARN: u32 = 0x98510f;
+pub(crate) const ATTENTION: u32 = 0xffd98a;
+/// A path that cannot be right, and one that was found.
+pub(crate) const WRONG: u32 = 0xb3261e;
+pub(crate) const FOUND: u32 = 0x286e2c;
+/// Over the app, behind a modal. The last two digits are its opacity.
+pub(crate) const BACKDROP: u32 = 0x1b2a3b80;
+/// Opacity of what cannot be used now.
+pub(crate) const DISABLED: f32 = 0.5;
 
 #[cfg(test)]
 thread_local! {
@@ -46,10 +55,10 @@ pub(crate) fn named(id: impl Into<ElementId>) -> Stateful<gpui::Div> {
 /// A bordered button. The caller adds the label and click handler.
 pub(crate) fn btn(id: impl Into<ElementId>) -> Stateful<gpui::Div> {
     button_frame(id)
-        .border_color(rgb(0xc2ccda))
+        .border_color(rgb(LINE))
         .bg(rgb(PANEL))
         .text_color(rgb(INK))
-        .hover(|style| style.bg(rgb(0xedf4fc)))
+        .hover(|style| style.bg(rgb(HINT)))
 }
 
 /// Shared button shape. GPUI allows one hover style, so callers add it once.
@@ -69,8 +78,8 @@ pub(crate) fn primary(id: impl Into<ElementId>) -> Stateful<gpui::Div> {
     button_frame(id)
         .border_color(rgb(PRIMARY))
         .bg(rgb(PRIMARY))
-        .text_color(rgb(0xffffff))
-        .hover(|style| style.bg(rgb(0x1c547f)))
+        .text_color(rgb(PANEL))
+        .hover(|style| style.bg(rgb(PRIMARY_DARK)))
 }
 
 /// A horizontal group of controls that wraps when the window is narrow.
@@ -82,7 +91,7 @@ pub(crate) fn bar() -> gpui::Div {
 pub(crate) fn note(text: impl Into<SharedString>) -> gpui::Div {
     div()
         .text_size(px(12.))
-        .text_color(rgb(0x63798e))
+        .text_color(rgb(MUTED))
         .child(text.into())
 }
 
@@ -105,8 +114,8 @@ pub(crate) fn pane_head() -> gpui::Div {
         .px_4()
         .py_2()
         .border_b_1()
-        .border_color(rgb(0xdce4ec))
-        .bg(rgb(0xf5f8fb))
+        .border_color(rgb(LINE))
+        .bg(rgb(HEAD))
 }
 
 /// One cell of a table header or body with a fixed width.
@@ -203,7 +212,7 @@ fn modal_frame(
         .flex()
         .items_center()
         .justify_center()
-        .bg(gpui::rgba(0x1b2a3b80))
+        .bg(gpui::rgba(BACKDROP))
         .child(
             frame
                 .max_w(gpui::relative(0.94))
@@ -280,4 +289,45 @@ pub(crate) fn menu_at(position: gpui::Point<gpui::Pixels>, menu: gpui::Div) -> g
             .snap_to_window_with_margin(px(8.))
             .child(menu),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn luminance(color: u32) -> f64 {
+        [(16, 0.2126), (8, 0.7152), (0, 0.0722)]
+            .map(|(shift, weight)| {
+                let part = f64::from(color >> shift & 0xff) / 255.;
+                weight
+                    * match part <= 0.04045 {
+                        true => part / 12.92,
+                        false => ((part + 0.055) / 1.055).powf(2.4),
+                    }
+            })
+            .iter()
+            .sum()
+    }
+
+    #[test]
+    fn text_can_be_read_on_every_surface() {
+        let light = [PANEL, TOOLBAR, HEAD, STATUS, HINT, SELECTED];
+        let on_light = [INK, MUTED, PRIMARY, PRIMARY_DARK, WARN, WRONG, FOUND]
+            .into_iter()
+            .flat_map(|ink| light.map(|under| (ink, under)));
+        let others = [
+            (INK, ATTENTION),
+            (PANEL, PRIMARY),
+            (PANEL, PRIMARY_DARK),
+            (PANEL, HEADER),
+            (PANEL, HEADER_BADGE),
+            (HEADER_MUTED, HEADER),
+            (HEADER_ON, HEADER_BADGE),
+        ];
+        for (ink, under) in on_light.chain(others) {
+            let (a, b) = (luminance(ink), luminance(under));
+            let contrast = (a.max(b) + 0.05) / (a.min(b) + 0.05);
+            assert!(contrast >= 4.5, "{ink:06x} on {under:06x}: {contrast:.2}");
+        }
+    }
 }

@@ -83,10 +83,10 @@ impl ProofOfConcept {
             .px_4()
             .h(px(HEADER_HEIGHT))
             .bg(rgb(HEADER))
-            .text_color(rgb(0xffffff))
+            .text_color(rgb(PANEL))
             .child(
                 div()
-                    .text_size(px(17.))
+                    .text_size(px(18.))
                     .font_weight(gpui::FontWeight::BOLD)
                     .child("SESPstudio"),
             )
@@ -155,10 +155,10 @@ impl ProofOfConcept {
             .px_4()
             .py_1()
             .border_t_1()
-            .border_color(rgb(0xcad5e1))
+            .border_color(rgb(LINE))
             .bg(rgb(STATUS))
             .text_size(px(12.))
-            .text_color(rgb(0x586e84));
+            .text_color(rgb(MUTED));
         if let Some(error) = &self.error {
             status = status.child(div().text_color(rgb(WARN)).child(error.clone()));
         }

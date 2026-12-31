@@ -337,7 +337,7 @@ impl ProofOfConcept {
                 .px_2()
                 .py_1()
                 .rounded_md()
-                .bg(rgb(0xffd98a))
+                .bg(rgb(ATTENTION))
                 .text_size(px(12.))
                 .text_color(rgb(INK))
                 .font_weight(gpui::FontWeight::BOLD)

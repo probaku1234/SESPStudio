@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SESPstudio design system</title>
+<style>
+/* The values in the app. Names match the constants in crates/sesp-desktop/src/views/kit.rs. */
+:root {
+  color-scheme: light;
+  --ink: #253247;
+  --muted: #56697d;
+  --primary: #246499;
+  --primary-dark: #1c547f;
+  --warn: #98510f;
+  --attention: #ffd98a;
+  --page: #e8edf3;
+  --panel: #ffffff;
+  --toolbar: #f7f9fc;
+  --head: #f2f5f8;
+  --status: #e8eef5;
+  --hint: #f1f6fb;
+  --selected: #dcecfb;
+  --line: #ced8e4;
+  --row-line: #e7ecf1;
+  --header: #243b55;
+  --header-muted: #cad9eb;
+  --header-badge: #425c77;
+  --header-on: #8fe3a8;
+  --wrong: #b3261e;
+  --found: #286e2c;
+  --backdrop: #1b2a3b80;
+  --disabled: .5;
+
+  /* Places where the app had its own literal before 2026-12-29. Now each is a named color. */
+  --head-ink: var(--muted);
+  --note-ink: var(--muted);
+  --status-ink: var(--muted);
+  --active-ink: var(--primary-dark);
+  --button-line: var(--line);
+  --button-hover: var(--hint);
+  --pane-head: var(--head);
+  --pane-head-line: var(--line);
+  --status-line: var(--line);
+  --app-name: 18px;
+}
+/* The values that the app had before 2026-12-29, for comparison. */
+:root[data-mode="app"] {
+  --muted: #7a8da1;
+  --warn: #a65b19;
+  --found: #2e7d32;
+  --head-ink: #66798d;
+  --note-ink: #63798e;
+  --status-ink: #586e84;
+  --active-ink: #174d7d;
+  --button-line: #c2ccda;
+  --button-hover: #edf4fc;
+  --pane-head: #f5f8fb;
+  --pane-head-line: #dce4ec;
+  --status-line: #cad5e1;
+  --app-name: 17px;
+  --disabled: .45;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 56px; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.618 "Segoe UI", system-ui, sans-serif; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+code, pre { font-family: Consolas, ui-monospace, monospace; font-size: 13px; }
+h1, h2, h3, p { margin: 0; }
+
+/* ---- Components, as in views/kit.rs ---- */
+.btn { flex: none; max-width: 640px; padding: 4px 12px; border: 1px solid var(--button-line); border-radius: 6px; background: var(--panel); }
+.btn:hover { background: var(--button-hover); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: var(--panel); }
+.btn.primary:hover { background: var(--primary-dark); }
+.btn:disabled { opacity: var(--disabled); cursor: default; }
+.btn:disabled:hover { background: var(--panel); }
+.btn.primary:disabled:hover { background: var(--primary); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.note { font-size: 12px; color: var(--note-ink); }
+.title { font-size: 18px; font-weight: 700; }
+.pane-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 16px; background: var(--pane-head); border-bottom: 1px solid var(--pane-head-line); }
+.field { width: 520px; max-width: 100%; padding: 4px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); }
+.field::placeholder { color: var(--muted); opacity: 1; }
+.field[aria-invalid="true"] { border-color: var(--warn); }
+.badge { padding: 4px 8px; border-radius: 6px; background: var(--header-badge); color: var(--panel); font-size: 12px; white-space: nowrap; }
+.badge.attention { background: var(--attention); color: var(--ink); font-weight: 700; }
+.warn { color: var(--warn); }
+.muted { color: var(--muted); }
+.tag { font-size: 11px; color: var(--muted); }
+.menu { margin: 0; min-width: 250px; padding: 4px 0; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a; }
+.menu button { display: flex; justify-content: space-between; gap: 24px; width: 100%; padding: 4px 12px; white-space: nowrap; }
+.menu button:not(:disabled):hover { background: var(--hint); }
+.menu button:disabled { opacity: var(--disabled); cursor: default; }
+.menu button:focus-visible { outline-offset: -2px; }
+.menu hr { height: 1px; margin: 4px 0; border: 0; background: var(--line); }
+.menu[popover] { position: fixed; inset: auto; }
+.radio { display: flex; align-items: center; gap: 8px; width: fit-content; cursor: pointer; }
+.radio input { appearance: none; flex: none; width: 15px; height: 15px; margin: 0; border: 1px solid var(--muted); border-radius: 50%; display: grid; place-items: center; }
+.radio input:checked { border-color: var(--primary); }
+.radio input:checked::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+.icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+dialog { width: 560px; max-width: 94%; max-height: 90%; padding: 0; overflow: hidden; background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a; }
+dialog[open] { display: flex; flex-direction: column; }
+dialog.large { width: 860px; height: 640px; }
+dialog::backdrop { background: var(--backdrop, #1b2a3b80); }
+.modal-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 16px 20px; }
+.modal-foot { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--line); }
+.modal-foot > :first-child { flex: 1; min-width: 0; font-size: 13px; }
+
+/* ---- The app window ---- */
+.window { min-width: 900px; background: var(--panel); border: 1px solid var(--line); }
+.app-header { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 16px; background: var(--header); color: var(--panel); }
+.app-header b { font-size: var(--app-name); }
+.app-header .sub { color: var(--header-muted); }
+.app-header .sub.small { font-size: 12px; }
+.grow { flex: 1; }
+.menu-bar { display: flex; height: 26px; padding: 0 8px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.menu-bar button { padding: 0 12px; }
+.menu-bar button:hover { background: var(--hint); }
+.tools { display: flex; align-items: center; gap: 4px; height: 36px; padding: 0 8px; background: var(--toolbar); border-bottom: 1px solid var(--line); }
+.tools button { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; font-size: 13px; }
+.tools button:not(:disabled):hover { background: var(--hint); }
+.tools button:disabled { opacity: .5; color: var(--muted); cursor: default; }
+.tools i { width: 1px; height: 20px; margin: 0 4px; background: var(--line); }
+.panes { display: grid; grid-template-columns: var(--split, 400px) 5px minmax(0, 1fr); height: 380px; }
+.panes > div { min-width: 0; overflow: auto; }
+.divider { background: var(--line); cursor: col-resize; touch-action: none; }
+.divider:hover, .divider:focus-visible { background: var(--primary); }
+.tabs { display: flex; gap: 4px; padding: 4px 16px 0; background: var(--toolbar); border-bottom: 1px solid var(--line); }
+.tabs button { padding: 4px 12px; border-bottom: 2px solid transparent; color: var(--muted); white-space: nowrap; }
+.tabs button[aria-current="true"] { border-color: var(--primary); color: var(--ink); }
+.tree-row { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; height: 28px; padding-right: 16px; white-space: nowrap; overflow: hidden; }
+.tree-row:hover { background: var(--hint); }
+.tree-row.picked { background: var(--selected); }
+.tree-row.active { color: var(--active-ink); }
+.tree-row.changed, .field-row.changed { font-weight: 700; }
+.tree-row.changed::before { content: ""; position: absolute; left: 24px; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+.tree-row.record { padding-left: 36px; }
+.tree-row.record > :first-child { flex: none; width: 68px; }
+.tree-row.record > :nth-child(2) { flex: none; width: 130px; }
+.field-row { display: flex; align-items: center; min-height: 28px; padding: 0 16px; border-bottom: 1px solid var(--row-line); white-space: nowrap; }
+.field-row:hover { background: var(--hint); }
+.field-row.selected { background: var(--selected); }
+.field-row.same { background: var(--hint); }
+.field-row > :first-child { flex: none; width: 260px; display: flex; gap: 8px; align-items: center; }
+.field-row .pencil { visibility: hidden; margin-left: 8px; color: var(--muted); }
+.field-row:hover .pencil, .field-row.show .pencil { visibility: visible; }
+.table-head { display: flex; padding: 4px 16px; background: var(--head); color: var(--head-ink); font-size: 12px; }
+.table-head > :first-child { flex: none; width: 260px; }
+.status-bar { padding: 4px 16px; background: var(--status); border-top: 1px solid var(--status-line); color: var(--status-ink); font-size: 12px; }
+
+/* ---- This page ---- */
+.top { position: sticky; top: 0; z-index: 2; }
+.top svg, .logo { flex: none; }
+.mode { display: flex; gap: 2px; padding: 2px; border-radius: 6px; background: var(--header-badge); font-size: 12px; }
+.mode button { padding: 2px 10px; border-radius: 4px; white-space: nowrap; }
+.mode button[aria-pressed="true"] { background: var(--panel); color: var(--ink); }
+.top :focus-visible { outline-color: var(--attention); }
+.layout { display: grid; grid-template-columns: 208px minmax(0, 1fr); }
+nav { position: sticky; top: 40px; height: calc(100vh - 40px); overflow: auto; padding: 16px 0; background: var(--panel); border-right: 1px solid var(--line); }
+nav a { display: block; padding: 4px 16px; color: var(--ink); text-decoration: none; }
+nav a:hover { background: var(--hint); }
+nav a:focus-visible { outline-offset: -2px; }
+main { padding: 32px 32px 64px; min-width: 0; }
+section { max-width: 1120px; margin: 0 auto 48px; }
+section > h2 { font-size: 18px; margin-bottom: 4px; }
+section > h3, .spec h3 { font-size: 14px; }
+section > h3 { margin: 24px 0 8px; }
+section > p { max-width: 68ch; margin-bottom: 16px; }
+.intro h1 { font-size: 24px; line-height: 1.3; margin-bottom: 8px; }
+.sheet { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th { padding: 4px 16px; background: var(--head); color: var(--head-ink); font-size: 12px; font-weight: 400; text-align: left; white-space: nowrap; }
+td { padding: 6px 16px; border-top: 1px solid var(--row-line); vertical-align: middle; }
+td code { white-space: nowrap; }
+.swatch { display: block; width: 56px; height: 28px; border: 1px solid var(--line); border-radius: 4px; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.spec { display: grid; grid-template-columns: 260px minmax(0, 1fr); border-top: 1px solid var(--row-line); }
+.spec:first-child { border-top: 0; }
+.spec > div { padding: 16px; min-width: 0; }
+.spec > div:last-child { border-left: 1px solid var(--row-line); overflow-x: auto; }
+.spec p { font-size: 13px; }
+.stack { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.scroll { overflow-x: auto; }
+.measure { display: block; height: 12px; background: var(--primary); }
+pre { margin: 0; padding: 16px; line-height: 1.5; }
+.rules { margin: 0; padding: 12px 16px 12px 32px; }
+.rules li { padding: 4px 0; max-width: 72ch; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="logo" viewBox="0 0 256 256"><g transform="translate(-2 -6) scale(.9)"><g stroke="#14171b" stroke-width="5" stroke-linejoin="round"><path d="M80 84C56 78 34 84 20 100C2 122 2 154 18 182C22 160 32 144 48 136C60 130 70 128 80 128Z" fill="#cdbf9f"/><path stroke="none" d="M20 100C2 122 2 154 18 182C12 150 18 122 40 104C52 95 66 92 80 94V84C56 78 34 84 20 100Z" fill="#efe6cf"/><path fill="none" d="M80 84C56 78 34 84 20 100C2 122 2 154 18 182C22 160 32 144 48 136C60 130 70 128 80 128"/><path d="M176 84C200 78 222 84 236 100C254 122 254 154 238 182C234 160 224 144 208 136C196 130 186 128 176 128Z" fill="#93835f"/><path d="M68 120L72 196L108 244L128 226L148 244L184 196L188 120Z" fill="#14171b"/><path d="M128 18C90 22 66 58 66 116L128 130Z" fill="#8b939a"/><path d="M128 18C166 22 190 58 190 116L128 130Z" fill="#565e66"/><path d="M66 156L72 198L108 244L116 214L112 188L92 180Z" fill="#8b939a"/><path d="M190 156L184 198L148 244L140 214L144 188L164 180Z" fill="#565e66"/><path d="M60 104L128 126L122 152L112 158L104 148L76 140L74 158L62 160Z" fill="#b9c0c5"/><path d="M196 104L128 126L134 152L144 158L152 148L180 140L182 158L194 160Z" fill="#747d85"/><path d="M128 10L117 28V190L128 212Z" fill="#dce0e3"/><path d="M128 10L139 28V190L128 212Z" fill="#8b939a"/></g><g fill="none" stroke="#14171b" stroke-width="4" stroke-linecap="round"><path d="M64 83Q58 106 66 129M46 84Q42 108 52 134M210 84Q214 108 204 134M192 83Q198 106 190 129"/></g></g><g transform="translate(128 252) rotate(42)" stroke="#14171b" stroke-width="5" stroke-linejoin="round"><path d="M-7 -56L-6 -20L0 0L6 -20L7 -56Z" fill="#efe6cf"/><path d="M0 -184C-30 -158 -38 -108 -26 -66L0 -48Z" fill="#6fb1e6"/><path d="M0 -184C24 -160 34 -122 31 -96L17 -92L28 -80L24 -62L0 -48Z" fill="#2f78b7"/><path d="M0 -150V-48" fill="none" stroke="#e9f3fc" stroke-width="4" stroke-linecap="round"/></g></symbol>
+  <symbol id="logo-small" viewBox="0 0 256 256"><path d="M64 72H32L0 104V160L16 192L32 144L64 128Z" fill="#d9cba8"/><path d="M192 72H224L256 104V160L240 192L224 144L192 128Z" fill="#a08d62"/><path d="M128 0L88 16L56 64V192L96 256H160L200 192V64L168 16Z" fill="#14171b"/><path d="M128 8L92 24L64 68V112H128Z" fill="#8b939a"/><path d="M128 8L164 24L192 68V112H128Z" fill="#5d666e"/><path d="M64 96H128V128H64Z" fill="#c3c9ce"/><path d="M192 96H128V128H192Z" fill="#7d868e"/><path d="M64 160L112 176V240H98L64 188Z" fill="#8b939a"/><path d="M192 160L144 176V240H158L192 188Z" fill="#5d666e"/><path d="M112 8H128V192H112Z" fill="#e4e7e9"/><path d="M144 8H128V192H144Z" fill="#a3abb1"/><path d="M256 112H224L128 208V256H160L208 224L256 176Z" fill="#14171b"/><path d="M256 128H232L160 200V216L176 208Z" fill="#7cbcf0"/><path d="M256 128V168L216 208H176V200Z" fill="#3a86c8"/><path d="M160 208H176V224L152 248H136V232Z" fill="#efe6cf"/></symbol>
+  <symbol id="i-plugins" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/><path d="M3 17l9 5 9-5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4z"/><path d="M8 4v5h7V4"/><path d="M7 20v-6h10v6"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 6 6"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 7l5 5-5 5"/><path d="M20 12H10a6 6 0 0 0-6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
+</svg>
+
+<header class="app-header top">
+  <svg width="24" height="24" aria-hidden="true"><use href="#logo"/></svg>
+  <b>SESPstudio</b><span class="sub">Design system</span>
+  <span class="grow"></span>
+  <div class="mode" role="group" aria-label="Values shown on this page">
+    <button aria-pressed="true" data-set="new">App now</button>
+    <button aria-pressed="false" data-set="app">Before</button>
+  </div>
+</header>
+
+<div class="layout">
+<nav aria-label="Sections">
+  <a href="#window">Main window</a><a href="#color">Color</a><a href="#type">Type</a><a href="#space">Spacing and size</a>
+  <a href="#app-icon">App icon</a><a href="#icons">Icons</a><a href="#controls">Controls</a><a href="#rows">Rows</a><a href="#menus">Menus</a><a href="#modals">Modals</a>
+  <a href="#rules">Rules</a><a href="#adopt">What changed</a>
+</nav>
+
+<main>
+<section class="intro">
+  <h1>One palette, one type scale, dense rows</h1>
+  <p>The design of the GPUI desktop app. The names are those in <code>views/kit.rs</code>; change a value there and here together. Use the switch in the top bar to compare with the values from before 2026-12-29; the samples and the color table follow it.</p>
+  <p>The app has a light theme only, and so does this system.</p>
+</section>
+
+<section id="window">
+  <h2>Main window</h2>
+  <p>Fold the groups, choose a record, open a menu, change tabs or drag the divider.</p>
+  <div class="scroll"><div class="window">
+    <div class="app-header"><b>SESPstudio</b><span class="sub">Plugin editor</span><span class="grow"></span><span class="sub small">Skyrim Special Edition</span><span class="badge attention">Review suggestions (2)</span><span class="badge">AI access: off</span><span class="badge">Unsaved changes: 1</span></div>
+    <div class="menu-bar"><button popovertarget="m-file">File</button><button popovertarget="m-edit">Edit</button></div>
+    <div class="tools">
+      <button><svg class="icon"><use href="#i-plugins"/></svg>Plugins</button><button><svg class="icon"><use href="#i-save"/></svg>Save</button><i></i>
+      <button><svg class="icon"><use href="#i-undo"/></svg>Undo</button><button disabled><svg class="icon"><use href="#i-redo"/></svg>Redo</button><i></i>
+      <button><svg class="icon"><use href="#i-search"/></svg>Search</button>
+    </div>
+    <div class="panes">
+      <div><div class="pane-head">Records</div><div id="tree"></div></div>
+      <div class="divider" role="separator" aria-orientation="vertical" aria-label="Resize the record list" aria-valuemin="280" aria-valuemax="520" aria-valuenow="400" tabindex="0"></div>
+      <div>
+        <div class="tabs"><button aria-current="true">Fields</button><button>Referenced by (1)</button><button>Changes (1)</button><button>History (1)</button></div>
+        <div id="tab-fields">
+          <div class="stack" style="padding:12px 16px;gap:8px"><div class="title" id="rec-name"></div><div class="note" id="rec-path"></div><button class="btn" popovertarget="m-actions">Actions ▾</button></div>
+          <div class="table-head"><span>Field</span><span>Value</span></div>
+          <div id="fields"></div>
+        </div>
+        <div id="tab-other" class="note" style="padding:16px" hidden></div>
+      </div>
+    </div>
+    <div class="status-bar" id="status"></div>
+  </div></div>
+</section>
+
+<section id="color">
+  <h2>Color</h2>
+  <p>Contrast is worked out from the values shown, against each surface that a text color is used on; the lowest is listed. Text needs at least 4.5:1.</p>
+  <div class="sheet"><table><thead><tr><th>Swatch</th><th>Name</th><th>Value</th><th>Use</th><th>Lowest contrast</th></tr></thead><tbody id="colors"></tbody></table></div>
+</section>
+
+<section id="type">
+  <h2>Type</h2>
+  <p>The app sets no font, so it gets the system one. Line height is GPUI's default, 1.618. Only two weights are used: regular, and bold for titles and for anything changed.</p>
+  <div class="sheet"><table><thead><tr><th>Size</th><th>Sample</th><th>Use</th></tr></thead><tbody>
+    <tr><td class="num">18px bold</td><td style="font-size:18px;font-weight:700">GuardBoots</td><td>Record, pane and modal titles; the app name</td></tr>
+    <tr><td class="num">14px</td><td>Sound - Pick Up</td><td>Default: rows, buttons, tabs, menus</td></tr>
+    <tr><td class="num">13px</td><td style="font-size:13px">Undo</td><td>Menu bar, toolbar, message in a modal's foot</td></tr>
+    <tr><td class="num">12px</td><td style="font-size:12px">Forge.esp / Armor (ARMO) / 00000809</td><td>Notes, table headings, status bar, badges</td></tr>
+    <tr><td class="num">11px</td><td><span class="tag">ARMO · 3</span></td><td>Signatures, FormIDs and counts beside a name</td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="space">
+  <h2>Spacing and size</h2>
+  <p>Spacing is GPUI's 4px scale. The step is the end of the method name, as in <code>gap_2</code> or <code>px_4</code>.</p>
+  <div class="sheet"><table><thead><tr><th>Step</th><th>Size</th><th>Use</th></tr></thead><tbody>
+    <tr><td class="num"><code>_1</code> 4px</td><td><span class="measure" style="width:4px"></span></td><td>Top and bottom of buttons, badges, tabs and menu items; between tools</td></tr>
+    <tr><td class="num"><code>_2</code> 8px</td><td><span class="measure" style="width:8px"></span></td><td>Between controls in a bar; sides of a badge or tool</td></tr>
+    <tr><td class="num"><code>_3</code> 12px</td><td><span class="measure" style="width:12px"></span></td><td>Sides of buttons, tabs and menu items; between blocks</td></tr>
+    <tr><td class="num"><code>_4</code> 16px</td><td><span class="measure" style="width:16px"></span></td><td>Left and right edge of every pane, row and bar</td></tr>
+    <tr><td class="num"><code>_5</code> 20px</td><td><span class="measure" style="width:20px"></span></td><td>Left and right edge inside a modal</td></tr>
+  </tbody></table></div>
+  <h3>Fixed sizes</h3>
+  <div class="sheet"><table><thead><tr><th>Part</th><th>Size</th><th>Set in</th></tr></thead><tbody>
+    <tr><td>App header</td><td class="num">40px high</td><td><code>shell.rs</code></td></tr>
+    <tr><td>Menu bar</td><td class="num">26px high</td><td><code>menu_bar.rs</code></td></tr>
+    <tr><td>Toolbar</td><td class="num">36px high</td><td><code>menu_bar.rs</code></td></tr>
+    <tr><td>Tree and field rows</td><td class="num">28px high</td><td><code>tree.rs</code>, <code>inspector.rs</code></td></tr>
+    <tr><td>Indent in the field table</td><td class="num">18px a level</td><td><code>inspector.rs</code></td></tr>
+    <tr><td>Task modal</td><td class="num">860 × 640px</td><td><code>kit.rs</code></td></tr>
+    <tr><td>Question modal</td><td class="num">560px wide</td><td><code>kit.rs</code></td></tr>
+    <tr><td>Corners</td><td class="num">6px; 8px for modals</td><td><code>rounded_md</code>, <code>rounded_lg</code></td></tr>
+  </tbody></table></div>
+</section>
+
+<section id="app-icon">
+  <h2>App icon</h2>
+  <p>An original drawing of a horned Nordic iron helmet, for Skyrim, and a quill, for editing plugins. It is lit from the left, with no tile behind it. 24px and up use <code>assets/sespstudio.svg</code>. 16px uses <code>assets/sespstudio-small.svg</code>, which has a slimmer quill and no horn rings.</p>
+  <div class="sheet"><div class="bar" style="gap:32px;padding:24px;background:var(--panel)"><svg class="logo" width="128" height="128" role="img" aria-label="App icon at 128 pixels"><use href="#logo"/></svg><svg class="logo" width="64" height="64" role="img" aria-label="App icon at 64 pixels"><use href="#logo"/></svg><svg class="logo" width="48" height="48" role="img" aria-label="App icon at 48 pixels"><use href="#logo"/></svg><svg class="logo" width="32" height="32" role="img" aria-label="App icon at 32 pixels"><use href="#logo"/></svg><svg class="logo" width="24" height="24" role="img" aria-label="App icon at 24 pixels"><use href="#logo"/></svg><svg class="logo" width="16" height="16" role="img" aria-label="App icon at 16 pixels"><use href="#logo-small"/></svg></div><div class="bar" style="gap:32px;padding:24px;background:var(--header)"><svg class="logo" width="128" height="128" role="img" aria-label="App icon at 128 pixels"><use href="#logo"/></svg><svg class="logo" width="64" height="64" role="img" aria-label="App icon at 64 pixels"><use href="#logo"/></svg><svg class="logo" width="48" height="48" role="img" aria-label="App icon at 48 pixels"><use href="#logo"/></svg><svg class="logo" width="32" height="32" role="img" aria-label="App icon at 32 pixels"><use href="#logo"/></svg><svg class="logo" width="24" height="24" role="img" aria-label="App icon at 24 pixels"><use href="#logo"/></svg><svg class="logo" width="16" height="16" role="img" aria-label="App icon at 16 pixels"><use href="#logo-small"/></svg></div></div>
+</section>
+
+<section id="icons">
+  <h2>Icons</h2>
+  <p>Drawn on a 24px grid with a 2px round stroke and no fill, shown at 16px in the color of their label. They appear only in the toolbar, always with the label.</p>
+  <div class="sheet"><div class="tools" style="border:0;height:52px;padding:0 16px;gap:24px">
+    <span class="bar"><svg class="icon"><use href="#i-plugins"/></svg>plugins</span><span class="bar"><svg class="icon"><use href="#i-save"/></svg>save</span><span class="bar"><svg class="icon"><use href="#i-undo"/></svg>undo</span><span class="bar"><svg class="icon"><use href="#i-redo"/></svg>redo</span><span class="bar"><svg class="icon"><use href="#i-search"/></svg>search</span>
+  </div></div>
+</section>
+
+<section id="controls">
+  <h2>Controls</h2>
+  <p>Shared parts from <code>kit.rs</code>, unless another file is named.</p>
+  <div class="sheet">
+    <div class="spec"><div><h3><code>btn</code>, <code>primary</code></h3><p>One primary button per step, for its main action, placed last. All else is a plain button.</p></div>
+      <div class="bar"><button class="btn">Cancel</button><button class="btn primary">Preview</button><button class="btn" disabled>Cancel</button><button class="btn primary" disabled>Preview</button></div></div>
+    <div class="spec"><div><h3><code>field</code></h3><p>520px wide, or as wide as its pane. It wraps the text box from gpui-component, which this page only imitates.</p></div>
+      <div class="stack"><input class="field" aria-label="Filter records" placeholder="Filter by EditorID, name or FormID"><input class="field" aria-label="Prefix" value="My_"></div></div>
+    <div class="spec"><div><h3>Radio choice</h3><p>For two or more places to put something. From <code>copy.rs</code>.</p></div>
+      <div class="stack"><label class="radio"><input type="radio" name="demo" checked>This plugin (Forge.esp)</label><label class="radio"><input type="radio" name="demo">Another loaded plugin</label></div></div>
+    <div class="spec"><div><h3>Check box</h3><p>A button with the box as a character in its label, so Windows may draw a ticked one in its own color. From <code>copy.rs</code>.</p></div>
+      <div><button class="btn" role="checkbox" aria-checked="true" id="check"><span aria-hidden="true">☑</span> Also copy linked records</button></div></div>
+    <div class="spec"><div><h3><code>title</code>, <code>note</code></h3><p>A note explains the control or pane next to it.</p></div>
+      <div><div class="title">Select plugins</div><div class="note">Not needed: nothing that is copied uses it.</div></div></div>
+    <div class="spec"><div><h3><code>pane_head</code></h3><p>The strip above a pane, table or modal.</p></div>
+      <div><div class="pane-head"><span>Records</span><button class="btn">Close</button></div></div></div>
+    <div class="spec"><div><h3>Badges</h3><p>Only in the app header. Yellow means that something waits for the user. From <code>shell.rs</code> and <code>suggestions.rs</code>.</p></div>
+      <div class="bar"><span class="badge">Unsaved changes: 0</span><span class="badge attention">Review suggestions (2)</span></div></div>
+  </div>
+</section>
+
+<section id="rows">
+  <h2>Rows</h2>
+  <p>State shows in the background and in the weight of the text, so a row never changes height. Bold and a dot mean that the record was changed.</p>
+  <div class="sheet">
+    <div class="spec"><div><h3>Record tree</h3><p><code>tree.rs</code></p></div><div>
+      <div class="tree-row record"><span class="tag">0000080A</span><span>GuardHelmet</span><span>Normal</span></div>
+      <div class="tree-row record active picked"><span class="tag">00000809</span><span>GuardBoots</span><span>Open and picked</span></div>
+      <div class="tree-row record changed"><span class="tag">0000080D</span><span>GuardHood</span><span>Changed</span></div>
+    </div></div>
+    <div class="spec"><div><h3>Field table</h3><p>The pencil shows on hover, on values that can be edited. <code>inspector.rs</code></p></div><div>
+      <div class="field-row"><span>Editor ID <span class="tag">EDID</span></span><span>Normal</span><span class="pencil">✎</span></div>
+      <div class="field-row same show"><span>Object bounds <span class="tag">OBND</span></span><span>Hover, or another row of the chosen field</span><span class="pencil">✎</span></div>
+      <div class="field-row selected"><span>Name <span class="tag">FULL</span></span><span>Chosen</span><span class="pencil">✎</span></div>
+      <div class="field-row changed"><span>Value</span><span>Changed</span></div>
+      <div class="field-row"><span>▸ Record header</span><span class="muted">Folded: a short summary</span></div>
+    </div></div>
+  </div>
+</section>
+
+<section id="menus">
+  <h2>Menus</h2>
+  <p>At least 250px wide, and kept 8px inside the window. Groups are split by a line, shortcuts sit at the right, and items that cannot be used stay visible but faded.</p>
+  <div class="bar"><button class="btn" popovertarget="m-actions">Actions ▾</button><span class="note">The right-click menu of a record has the same items.</span></div>
+</section>
+
+<section id="modals">
+  <h2>Modals</h2>
+  <p>A task with its own inputs gets the large one, a short question the small one. ✕, Cancel and Esc close them; a click outside does nothing, so typed text is not lost.</p>
+  <div class="bar"><button class="btn" data-open="d-copy">Open a task modal</button><button class="btn" data-open="d-drop">Open a question modal</button></div>
+</section>
+
+<section id="rules">
+  <h2>Rules</h2>
+  <p>In short, from <code>docs/UI_DESIGN.md</code>, which has the full text.</p>
+  <div class="sheet"><ul class="rules">
+    <li>Edit the values of the open record in its own rows, not in a modal.</li>
+    <li>Say what is missing or wrong next to the buttons and at the input, before the button is pressed.</li>
+    <li>Before a task writes files, show a review in the same modal, with a way back.</li>
+    <li>Put a command for a whole record or plugin in its right-click menu.</li>
+    <li>Never replace the page the user was on with the result of a command.</li>
+  </ul></div>
+</section>
+
+<section id="adopt">
+  <h2>What changed</h2>
+  <p>Applied to the app on 2026-12-29. These colors were written directly in the views, or failed the contrast limit. A test in <code>kit.rs</code> now checks the contrast of every text color.</p>
+  <div class="sheet"><table><thead><tr><th>Before</th><th>Where</th><th>Now</th><th>Why</th></tr></thead><tbody id="moves"></tbody></table></div>
+  <h3>Other values that were merged</h3>
+  <div class="sheet"><ul class="rules">
+    <li>Faded items had an opacity of 0.45, 0.5 or 0.6. All now use <code>DISABLED</code>, 0.5.</li>
+    <li>The app name and the About heading were 17px, all other titles 18px. All are now 18px.</li>
+  </ul></div>
+  <h3>Constants in <code>kit.rs</code></h3>
+  <div class="sheet"><pre id="rust"></pre></div>
+</section>
+</main>
+</div>
+
+<div class="menu" popover id="m-file"><button>Plugins</button><button>Choose Data directory</button><hr><button>Save</button></div>
+<div class="menu" popover id="m-edit"><button>Undo</button><button disabled>Redo</button><hr><button>Discard all changes</button></div>
+<div class="menu" popover id="m-actions"><button>Copy as new record into</button><button>Copy as override into</button><hr><button>Referenced by</button><button>Copy EditorID</button><button>Copy FormID</button><hr><button disabled>Discard changes</button></div>
+
+<dialog class="large" id="d-copy" aria-labelledby="d-copy-t">
+  <div class="pane-head"><div class="title" id="d-copy-t">Copy 1 record as new</div><button class="btn" data-close aria-label="Close">✕</button></div>
+  <div class="modal-body">
+    <b>Copy to</b>
+    <label class="radio"><input type="radio" name="place" value="this" checked>This plugin (Forge.esp)</label>
+    <label class="radio"><input type="radio" name="place" value="new">A new plugin</label>
+    <input class="field" id="file" aria-label="Filename of the new plugin" aria-describedby="copy-msg" placeholder="New.esp" hidden>
+  </div>
+  <div class="modal-foot"><div id="copy-msg" aria-live="polite"></div><div class="bar"><button class="btn" data-close>Cancel</button><button class="btn primary" id="preview" data-close>Preview</button></div></div>
+</dialog>
+<dialog id="d-drop" aria-labelledby="d-drop-t">
+  <div class="pane-head"><div class="title" id="d-drop-t">Discard all changes?</div><button class="btn" data-close aria-label="Close">✕</button></div>
+  <div class="modal-body"><div>This drops every change of this session, and cannot be undone. No file is changed.</div><div class="note">Not saved: Forge.esp</div></div>
+  <div class="modal-foot"><div></div><div class="bar"><button class="btn" data-close>Cancel</button><button class="btn primary" data-close>Discard all changes</button></div></div>
+</dialog>
+
+<script>
+const $ = (s) => document.querySelector(s), $$ = (s) => document.querySelectorAll(s);
+const root = document.documentElement;
+
+// Name, use, and for text colors the surfaces behind them. Values come from the CSS above.
+const COLORS = [
+  ["ink", "Text", ["panel", "selected", "hint", "attention"]],
+  ["muted", "Secondary text, table headings, hints and faded items", ["panel", "toolbar", "head", "status", "hint", "selected"]],
+  ["primary", "Main button, open tab, links, a divider under the pointer", ["panel", "head"]],
+  ["primary-dark", "Main button under the pointer; name of the open record", ["panel", "selected"]],
+  ["warn", "Problems, and the dot on a changed record", ["panel", "status", "selected"]],
+  ["attention", "Badge for something that waits for the user"],
+  ["page", "Behind everything"],
+  ["panel", "Panes, modals, menus; text on dark colors", ["primary", "header", "header-badge"]],
+  ["toolbar", "Toolbar and tab bar"],
+  ["head", "Table and pane headings"],
+  ["status", "Status bar"],
+  ["hint", "Under the pointer; filter bars"],
+  ["selected", "Chosen row"],
+  ["line", "Borders and dividers"],
+  ["row-line", "Between table rows"],
+  ["header", "App header"],
+  ["header-muted", "Secondary text in the app header", ["header"]],
+  ["header-badge", "Badge in the app header"],
+  ["header-on", "AI access is on, in its badge", ["header-badge"]],
+  ["wrong", "A path that cannot be right", ["panel", "hint", "selected"]],
+  ["found", "A path that was found", ["panel", "hint", "selected"]],
+  ["backdrop", "Over the app, behind a modal"],
+];
+const MOVES = [
+  ["#7a8da1", "MUTED", "muted", "2.83:1 on a chosen row, 3.41:1 on white"],
+  ["#66798d", "HEAD_INK", "muted", "4.10:1 on a table heading; one secondary text color is enough"],
+  ["#63798e", "note, kit.rs", "muted", "Same role"],
+  ["#586e84", "Status bar, shell.rs", "muted", "Same role"],
+  ["#a65b19", "WARN", "warn", "4.35:1 in the status bar"],
+  ["#174d7d", "Open record, tree.rs", "primary-dark", "Nearly the same blue"],
+  ["#1c547f", "primary hover, kit.rs", "primary-dark", "Now has a name"],
+  ["#ffd98a", "Review badge, suggestions.rs", "attention", "Now has a name"],
+  ["#c2ccda", "btn border, kit.rs", "line", "Nearly the same"],
+  ["#cbd6e2", "Card border, plugins.rs", "line", "Nearly the same"],
+  ["#cad5e1", "Status bar border, shell.rs", "line", "Nearly the same"],
+  ["#dce4ec", "pane_head border, kit.rs", "line", "Nearly the same"],
+  ["#f5f8fb", "pane_head, kit.rs", "head", "Nearly the same"],
+  ["#edf4fc", "btn hover, kit.rs", "hint", "Nearly the same"],
+  ["#e9f2fb", "Ticked plugin, plugins.rs", "selected", "Same meaning"],
+  ["#8fe3a8", "AI access on, ai_access.rs", "header-on", "Now has a name"],
+  ["#b3261e", "Wrong path, row_edit.rs", "wrong", "Now has a name"],
+  ["#2e7d32", "Found path, row_edit.rs", "found", "4.25:1 on a chosen row"],
+  ["#ffffff", "Text on dark, kit.rs and shell.rs", "panel", "Same value"],
+  ["#1b2a3b80", "Modal backdrop, kit.rs", "backdrop", "Now has a name"],
+  ["#00000055", "About backdrop, menu_bar.rs", "backdrop", "One backdrop for all modals"],
+];
+
+const value = (name) => getComputedStyle(root).getPropertyValue("--" + name).trim();
+const light = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+  .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => p - q); return (y + 0.05) / (x + 0.05); };
+const rustName = (name) => name.toUpperCase().replaceAll("-", "_");
+const swatch = (color) => `<span class="swatch" style="background:${color}"></span>`;
+
+function showColors() {
+  $("#colors").innerHTML = COLORS.map(([name, use, on]) => {
+    const worst = (on || []).map((under) => [contrast(value(name), value(under)), under]).sort((a, b) => a[0] - b[0])[0];
+    const fails = worst && worst[0] < 4.5;
+    const result = worst ? `${(Math.floor(worst[0] * 100) / 100).toFixed(2)}:1 on ${rustName(worst[1])}${fails ? ", too low" : ""}` : "";
+    return `<tr><td>${swatch(value(name))}</td><td><code>${rustName(name)}</code></td><td><code>${value(name)}</code></td><td>${use}</td><td class="num ${fails ? "warn" : ""}">${result}</td></tr>`;
+  }).join("");
+}
+$("#rust").textContent = COLORS.map(([name]) => {
+  const hex = value(name).slice(1);
+  return `pub(crate) const ${rustName(name)}: u32 = 0x${hex};${hex.length === 8 ? " // with alpha: use rgba()" : ""}`;
+}).join("\n");
+$("#moves").innerHTML = MOVES.map(([old, where, now, why]) =>
+  `<tr><td><span class="bar" style="flex-wrap:nowrap">${swatch(old)}<code>${old}</code></span></td><td>${where}</td><td><span class="bar" style="flex-wrap:nowrap">${swatch(value(now))}<code>${rustName(now)}</code></span></td><td>${why}</td></tr>`).join("");
+showColors();
+
+for (const button of $$("[data-set]")) button.onclick = () => {
+  root.dataset.mode = button.dataset.set;
+  for (const other of $$("[data-set]")) other.setAttribute("aria-pressed", other === button);
+  showColors();
+};
+
+// Main window
+const GROUPS = [
+  ["Armor", "ARMO", [["00000809", "GuardBoots", "Guard Boots"], ["0000080A", "GuardHelmet", "Guard Helmet"], ["0000080D", "GuardHood", "경비병 두건", true]]],
+  ["Texture set", "TXST", [["00000813", "HairBrown", ""]]],
+];
+const folded = new Set();
+let chosen = "00000809", headerFolded = false;
+
+// Redrawing replaces the row, so give the new one the focus.
+function draw(focus) {
+  $("#tree").innerHTML = GROUPS.map(([label, signature, records]) =>
+    `<button class="tree-row" style="padding-left:24px" data-group="${signature}" aria-expanded="${!folded.has(signature)}"><span>${folded.has(signature) ? "▸" : "▾"}</span>${label}<span class="tag">${signature} · ${records.length}</span></button>` +
+    (folded.has(signature) ? "" : records.map(([id, editor, name, changed]) =>
+      `<button class="tree-row record${id === chosen ? " active picked" : ""}${changed ? " changed" : ""}" data-id="${id}" ${id === chosen ? 'aria-current="true"' : ""}><span class="tag">${id}</span><span>${editor}</span><span>${name}</span></button>`).join(""))).join("");
+  const [label, signature, records] = GROUPS.find((group) => group[2].some((record) => record[0] === chosen));
+  const [id, editor, name, changed] = records.find((record) => record[0] === chosen);
+  $("#rec-name").textContent = editor;
+  $("#rec-path").textContent = `Forge.esp / ${label} (${signature}) / ${id}`;
+  $("#status").textContent = `${signature} ${id} — EditorID: ${editor}`;
+  const row = (field, tag, text, bold, inset) => `<div class="field-row${bold ? " changed" : ""}"><span${inset ? ' style="padding-left:36px"' : ' style="padding-left:18px"'}>${field} <span class="tag">${tag}</span></span><span>${text}</span></div>`;
+  $("#fields").innerHTML =
+    `<div class="field-row"><button data-header aria-expanded="${!headerFolded}"><span>${headerFolded ? "▸" : "▾"}</span>Record header</button></div>` +
+    (headerFolded ? "" : row("Signature", "", `${signature} - ${label}`, false, true) + row("Form version", "", "44", false, true)) +
+    row("Editor ID", "EDID", editor) + (name ? row("Name", "FULL", name, changed) : "");
+  if (focus) $(focus).focus();
+}
+draw();
+$("#tree").onclick = ({ target }) => {
+  const row = target.closest("button");
+  if (!row) return;
+  const { group, id } = row.dataset;
+  if (id) chosen = id;
+  else if (!folded.delete(group)) folded.add(group);
+  draw(id ? `[data-id="${id}"]` : `[data-group="${group}"]`);
+};
+$("#fields").onclick = ({ target }) => {
+  if (!target.closest("[data-header]")) return;
+  headerFolded = !headerFolded;
+  draw("[data-header]");
+};
+for (const tab of $$(".tabs button")) tab.onclick = () => {
+  for (const other of $$(".tabs button")) other.setAttribute("aria-current", other === tab);
+  const fields = tab.textContent === "Fields";
+  $("#tab-fields").hidden = !fields;
+  $("#tab-other").hidden = fields;
+  $("#tab-other").textContent = `${tab.textContent}: this page has no sample for this tab.`;
+};
+const divider = $(".divider");
+const resize = (width) => {
+  const kept = Math.round(Math.min(520, Math.max(280, width)));
+  $(".panes").style.setProperty("--split", kept + "px");
+  divider.setAttribute("aria-valuenow", kept);
+};
+divider.onpointerdown = (event) => { event.preventDefault(); divider.setPointerCapture(event.pointerId); };
+divider.onpointermove = (event) => { if (divider.hasPointerCapture(event.pointerId)) resize(event.clientX - $(".panes").getBoundingClientRect().left); };
+divider.onkeydown = (event) => {
+  const step = { ArrowLeft: -16, ArrowRight: 16 }[event.key];
+  if (step) { event.preventDefault(); resize(+divider.getAttribute("aria-valuenow") + step); }
+};
+
+// Menus open under their button and stay 8px inside the window.
+for (const opener of $$("[popovertarget]")) opener.addEventListener("click", () => {
+  const menu = opener.popoverTargetElement, box = opener.getBoundingClientRect();
+  requestAnimationFrame(() => {
+    menu.style.left = Math.max(8, Math.min(box.left, innerWidth - menu.offsetWidth - 8)) + "px";
+    menu.style.top = Math.max(8, Math.min(box.bottom, innerHeight - menu.offsetHeight - 8)) + "px";
+  });
+});
+for (const menu of $$(".menu[popover]")) menu.onclick = (event) => { if (event.target.closest("button")) menu.hidePopover(); };
+addEventListener("scroll", () => $(".menu:popover-open")?.hidePopover(), { passive: true });
+
+// Modals
+for (const button of $$("[data-open]")) button.onclick = () => $("#" + button.dataset.open).showModal();
+for (const button of $$("[data-close]")) button.onclick = () => button.closest("dialog").close();
+function checkCopy() {
+  const fresh = $("[name=place]:checked").value === "new", missing = fresh && !$("#file").value.trim();
+  $("#file").hidden = !fresh;
+  $("#file").setAttribute("aria-invalid", missing);
+  $("#preview").disabled = missing;
+  $("#copy-msg").className = missing ? "warn" : "muted";
+  $("#copy-msg").textContent = missing ? "Enter a filename for the new plugin." : "";
+}
+$("#d-copy").oninput = checkCopy;
+checkCopy();
+$("#check").onclick = ({ currentTarget: box }) => {
+  const on = box.getAttribute("aria-checked") !== "true";
+  box.setAttribute("aria-checked", on);
+  box.firstElementChild.textContent = on ? "☑" : "☐";
+};
+</script>
+</body>
+</html>

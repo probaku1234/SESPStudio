@@ -351,7 +351,7 @@ impl ProofOfConcept {
             .px_4()
             .py_1()
             .text_size(px(12.))
-            .text_color(rgb(HEAD_INK))
+            .text_color(rgb(MUTED))
             .bg(rgb(HEAD))
             .child(cell(FIELD_WIDTH).child(tr!("Field")))
             .child(tr!("Value"))

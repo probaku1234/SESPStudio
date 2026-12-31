@@ -207,7 +207,7 @@ impl ProofOfConcept {
             .child(entry.label)
             .children(keys.map(|keys| div().text_color(rgb(MUTED)).child(keys)));
         if !entry.enabled {
-            return line.text_color(rgb(MUTED)).opacity(0.6);
+            return line.text_color(rgb(MUTED)).opacity(DISABLED);
         }
         let run = entry.run;
         line.cursor_pointer()
@@ -329,7 +329,7 @@ impl ProofOfConcept {
             .child(entry.label)
             .tooltip(move |window, cx| Tooltip::new(hint.clone()).build(window, cx));
         if !entry.enabled {
-            return button.opacity(0.5);
+            return button.opacity(DISABLED);
         }
         let run = entry.run;
         button
@@ -406,7 +406,7 @@ impl ProofOfConcept {
             .shadow_lg()
             .child(
                 div()
-                    .text_size(px(17.))
+                    .text_size(px(18.))
                     .font_weight(gpui::FontWeight::BOLD)
                     .child("SESPstudio"),
             )
@@ -434,7 +434,7 @@ impl ProofOfConcept {
                 .flex()
                 .items_center()
                 .justify_center()
-                .bg(gpui::rgba(0x00000055))
+                .bg(gpui::rgba(BACKDROP))
                 .child(card),
         )
     }

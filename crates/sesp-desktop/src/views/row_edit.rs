@@ -209,7 +209,7 @@ fn mark(
     if !kind.has_extension(value) {
         return Some((
             "✕",
-            0xb3261e,
+            WRONG,
             tr!(
                 "Wrong file type: the path must end in {a}",
                 a = kind.extension()
@@ -217,7 +217,7 @@ fn mark(
         ));
     }
     Some(match check? {
-        Ok(AssetStatus::FoundLoose) => ("✓", 0x2e7d32, tr!("Found in Data").into()),
+        Ok(AssetStatus::FoundLoose) => ("✓", FOUND, tr!("Found in Data").into()),
         Ok(AssetStatus::NotFoundLoose) => (
             "!",
             WARN,

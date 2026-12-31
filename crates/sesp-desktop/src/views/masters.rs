@@ -339,7 +339,7 @@ impl ProofOfConcept {
                 }
                 let mut preview = primary("masters-preview").child(tr!("Preview"));
                 if self.loading || unsaved {
-                    preview = preview.opacity(0.45).cursor_default();
+                    preview = preview.opacity(DISABLED).cursor_default();
                 } else {
                     preview = preview.on_click(cx.listener(|this, _, _, cx| {
                         this.prepare_master_cleanup(cx);
@@ -409,7 +409,7 @@ fn master_report(report: &MasterAnalysis) -> gpui::Div {
             line()
                 .bg(rgb(HEAD))
                 .text_size(px(12.))
-                .text_color(rgb(HEAD_INK))
+                .text_color(rgb(MUTED))
                 .child(div().flex_1().min_w_0().child(tr!("Master")))
                 .child(div().flex_1().min_w_0().child(tr!("Used for"))),
         );

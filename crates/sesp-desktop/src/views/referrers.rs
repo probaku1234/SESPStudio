@@ -308,7 +308,7 @@ impl ProofOfConcept {
             row()
                 .bg(rgb(HEAD))
                 .text_size(px(12.))
-                .text_color(rgb(HEAD_INK))
+                .text_color(rgb(MUTED))
                 .child(div().flex_1().child(tr!("Record")))
                 .child(cell(TYPE_WIDTH).child(tr!("Type")))
                 .child(cell(FIELDS_WIDTH).child(tr!("Used in")))

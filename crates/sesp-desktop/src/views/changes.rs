@@ -359,7 +359,7 @@ impl ProofOfConcept {
         let columns = change_row()
             .bg(rgb(HEAD))
             .text_size(px(12.))
-            .text_color(rgb(HEAD_INK))
+            .text_color(rgb(MUTED))
             .child(div().flex_1().child(tr!("Record")))
             .child(cell(FIELD_WIDTH).child(tr!("Field")))
             .child(div().flex_1().child(tr!("Before")))

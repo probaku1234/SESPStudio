@@ -705,7 +705,7 @@ impl ProofOfConcept {
             );
             let mut preview = primary("copy-preview").child(tr!("Preview"));
             if blocker.is_some() || self.loading {
-                preview = preview.opacity(0.45).cursor_default();
+                preview = preview.opacity(DISABLED).cursor_default();
             } else {
                 preview = preview.on_click(cx.listener(|this, _, window, cx| {
                     // The inputs are not shown in the review, but Escape still closes it.
@@ -1165,7 +1165,7 @@ fn copy_head(columns: &[&'static str]) -> gpui::Div {
         .py_1()
         .bg(rgb(HEAD))
         .text_size(px(12.))
-        .text_color(rgb(HEAD_INK))
+        .text_color(rgb(MUTED))
         .child(div().flex_none().w(px(48.)).child(tr!("Type")));
     for column in columns {
         head = head.child(copy_cell(*column));

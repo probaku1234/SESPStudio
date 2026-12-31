@@ -693,7 +693,7 @@ fn performance_rows(
         .child(
             line(tr!("Work"), heads)
                 .bg(rgb(HEAD))
-                .text_color(rgb(HEAD_INK)),
+                .text_color(rgb(MUTED)),
         );
     for (what, timing) in timings {
         rows = rows.child(

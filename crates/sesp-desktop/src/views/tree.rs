@@ -997,7 +997,7 @@ impl ProofOfConcept {
                                         }))
                                     }))
                                     .when(picked, |style| style.bg(rgb(SELECTED)))
-                                    .when(active, |style| style.text_color(rgb(0x174d7d)))
+                                    .when(active, |style| style.text_color(rgb(PRIMARY_DARK)))
                                     .child(
                                         div()
                                             .flex_none()

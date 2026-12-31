@@ -316,8 +316,8 @@ impl ProofOfConcept {
     /// The state in the top bar, which opens the window.
     pub(crate) fn ai_badge(&self, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
         let (text, color) = match self.ai_is_on() {
-            true => (tr!("● AI access: on"), 0x8fe3a8),
-            false => (tr!("AI access: off"), 0xffffff),
+            true => (tr!("● AI access: on"), HEADER_ON),
+            false => (tr!("AI access: off"), PANEL),
         };
         named("ai-access")
             .px_2()
