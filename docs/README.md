@@ -14,6 +14,8 @@ people and AI agents alike.
 | How is the code built up? | [ARCHITECTURE.md](ARCHITECTURE.md), and [architecture/source/](architecture/source/) for diagrams; ARCHITECTURE.md says how to make the pages |
 | How do screens look and behave? | [UI_DESIGN.md](UI_DESIGN.md), [design-system.html](design-system.html) for colors and sizes |
 | How do I test, and which gates must pass? | [TESTING.md](TESTING.md) |
+| What should a feature do, how do I try it, and which test proves it? | [FEATURE_MAP.md](FEATURE_MAP.md) |
+| What does each test do? | [TEST_SCENARIOS.md](TEST_SCENARIOS.md), made by a script: do not edit it |
 | How does AI access work? | [AI_ACCESS.md](AI_ACCESS.md) |
 | Which mistakes must not happen again? | [MISTAKES.md](MISTAKES.md) |
 | Why was it decided this way? | [adr/](adr/), one file per decision |

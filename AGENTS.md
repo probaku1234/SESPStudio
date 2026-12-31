@@ -12,7 +12,7 @@ Always read README.md and docs/MISTAKES.md. Then read only what the task touches
 | Copy, masters, FormIDs, saving, backups | docs/SUPPORT_STATUS.md, docs/ARCHITECTURE.md, docs/REQUIREMENTS.md |
 | Change a screen or a text | docs/UI_DESIGN.md, docs/design-system.html |
 | Change AI access | docs/AI_ACCESS.md, docs/ARCHITECTURE.md |
-| Add or change tests | docs/TESTING.md |
+| Add or change tests | docs/TESTING.md, docs/FEATURE_MAP.md |
 | Choose or plan work | docs/tickets/, docs/ROADMAP.md, docs/REQUIREMENTS.md |
 | Write documentation | docs/README.md |
 
@@ -39,6 +39,15 @@ Look through the file names in docs/adr/ and docs/research/, and open those that
 - Prefer deterministic tests with independent temporary directories; no shared mutable fixture paths.
 - Run formatting, Clippy, nextest, doctests and coverage gates before declaring completion. Record Windows/MO2 end-to-end checks separately if unavailable in CI.
 - Do not claim tests or coverage pass without results.
+
+### Evidence
+
+- Show the problem first. Run the same steps before and after the fix, and give both results. If that is not possible, say why.
+- Match the evidence to the claim. A screenshot shows only how something looks. "Faster" needs measurements before and after.
+- Say what was seen and what is only assumed.
+- Try every new check in both directions: it fails for the bad case and passes for the good one.
+- Keep checking in proportion to the risk. A changed text does not need what a change to saving needs.
+- When a feature in docs/FEATURE_MAP.md changes, update its row. After adding, renaming or removing a test, run `python scripts/test_scenarios.py`.
 
 See docs/TESTING.md for commands and scope. Performance is a first-class requirement: benchmark critical changes; avoid eager full decoding and blocking the UI; bound memory/cache growth.
 

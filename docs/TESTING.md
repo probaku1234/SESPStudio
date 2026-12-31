@@ -25,6 +25,20 @@ The manifest check runs after building `sesp-desktop` on Windows and requires th
 
 95.01 is a practical minimum strictly greater than 95.00. Check crate-level gates via per-package coverage runs or aggregate JSON by package; workspace aggregate alone is insufficient. Nextest does not run doctests; use separate command. If coverage of doctests is required, merge coverage according to [nextest docs](https://nexte.st/docs/integrations/test-coverage/) and [llvm-cov](https://github.com/taiki-e/cargo-llvm-cov). CI should run Windows target checks, quality gates and retain HTML/LCOV reports. Validate feature combinations rather than blindly enabling incompatible features.
 
+## Which tests cover what
+
+[FEATURE_MAP.md](FEATURE_MAP.md) says what a feature should do and names the tests that prove it.
+[TEST_SCENARIOS.md](TEST_SCENARIOS.md) lists every test, and the steps and checks of the user stories. A script makes that list from the test code:
+
+```sh
+python scripts/test_scenarios.py          # write the list, and check the feature map
+python scripts/test_scenarios.py --check  # write nothing, and fail when the list is out of date
+python scripts/test_scenarios_test.py     # test the script itself
+```
+
+It fails when the feature map names a test that does not exist. It only reports features without a test and tests
+that never run on Windows. It cannot tell whether a named test really proves the feature: read the test before adding it to the map.
+
 ## Required test matrix
 
 | Layer | Scenarios |
