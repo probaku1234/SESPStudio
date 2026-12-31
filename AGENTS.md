@@ -51,6 +51,10 @@ Look through the file names in docs/adr/ and docs/research/, and open those that
 
 See docs/TESTING.md for commands and scope. Performance is a first-class requirement: benchmark critical changes; avoid eager full decoding and blocking the UI; bound memory/cache growth.
 
+## Branches and pull requests
+
+Work on a branch from `main`, one change for each. `main` accepts only squash-merged pull requests. The title becomes a line in the release notes: write it for users, without ticket numbers. See CONTRIBUTING.md. Never publish a release.
+
 ## Documentation
 
 Follow docs/README.md: it says where each kind of information goes. Replace outdated statements instead of adding new ones below them. Our tasks and postponed work go in docs/tickets/, which is private: never commit it or open GitHub issues for our own plans. GitHub Issues are for reports from users. Decisions go in docs/adr/, findings in docs/research/.

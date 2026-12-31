@@ -1,3 +1,8 @@
 [workspace]
 members = ["crates/sesp-format", "crates/sesp-definitions", "crates/sesp-schema", "crates/sesp-service", "crates/sesp-desktop", "crates/sesp-ipc", "crates/sesp-mcp"]
 resolver = "2"
+
+# The version of the app and of the release. sesp-definitions has its own license.
+[workspace.package]
+version = "0.1.0"
+license = "MIT"

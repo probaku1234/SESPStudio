@@ -21,7 +21,7 @@ Say what you are trying to make, the record types involved, and how you do it to
 
 ## Change the code
 
-1. Fork the repository and make a branch.
+1. Fork the repository and make a short branch from `main` for one change, such as `fix/missing-master-warning`.
 2. Read [AGENTS.md](AGENTS.md), which holds the development rules, and [docs/MISTAKES.md](docs/MISTAKES.md), which lists past mistakes and a checklist.
 3. Make the change with tests.
 4. Run the checks:
@@ -37,6 +37,13 @@ Say what you are trying to make, the record types involved, and how you do it to
 
 5. Open a pull request. Say what you tested and what you did not, for example on Windows, through MO2 or against SSEEdit.
 
+### Pull requests
+
+- `main` changes only through pull requests, and both checks must pass.
+- Every pull request becomes **one commit** on `main` (squash). Its title and description become the commit message.
+- The title also becomes a line in the release notes. Write it for users: "Warn when a master is missing", not "Fix loader".
+- GitHub deletes the merged branch. Start the next change from the updated `main`.
+
 ### Rules that matter most
 
 - Keep file parsing, domain rules, services, the interface and the MCP server separate.
@@ -45,6 +52,17 @@ Say what you are trying to make, the record types involved, and how you do it to
 - Test with synthetic plugins or disposable copies, never with a mod list you use.
 - Every bug fix gets a test that fails without it. Line and function coverage stay above 95%.
 - Update the documentation that your change affects.
+
+## Make a release
+
+For the project owner:
+
+1. Merge a pull request that sets `version` in the main `Cargo.toml` and updates `Cargo.lock` (run `cargo check`).
+2. On GitHub, open **Actions > Release** and choose **Run workflow** on `main`. It runs all checks, builds the zip and makes a **draft** release. It stops if the user guide (`docs/USER_GUIDE.md` and `docs/USER_GUIDE.ko.md`) is missing or the version is already released.
+3. Download the zip from the draft, unpack it and test it through MO2.
+4. Edit the notes if needed, then choose **Publish release**. This creates the version tag.
+
+If the zip is not good, delete the draft, merge a fix and run the workflow again. Nothing was public yet.
 
 ## Translate
 

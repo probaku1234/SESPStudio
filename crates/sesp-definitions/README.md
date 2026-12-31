@@ -7,7 +7,7 @@ It is data plus the few lookups over it. It reads no files and has no dependenci
 ## License
 
 The files in this folder are under the Mozilla Public License 2.0
-(<https://mozilla.org/MPL/2.0/>), so that definitions from SSEEdit (xEdit,
+([LICENSE](LICENSE)), so that definitions from SSEEdit (xEdit,
 <https://github.com/TES5Edit/TES5Edit>, MPL-2.0) can be ported here. Keep the notice at
 the top of each source file. Whoever gets a build of SESPStudio must be able to get this
 folder's source and be told how. The rest of the project is not affected.
