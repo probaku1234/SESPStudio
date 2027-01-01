@@ -155,6 +155,8 @@ whether a master was listed only to control load order. *Automated tests only.*
 - Several plugins are saved one after the other. When one fails, those saved before it stay saved.
 - Refused: read-only files, a file that another program changed since it was read, and a plugin whose master is
   not saved yet, unless both are saved together.
+- A master that is not in Data is named before anything is written. The plugin can still be saved, except for
+  changed links to that master, because they cannot be checked. *Automated tests only*, 2027-01-01.
 - Another program that writes the file between the last check and the replacement is not noticed.
 - **Restore a backup** changes the plugin in the list; saving writes it. *On Windows*: the old
   values came back and were marked. It needs all masters in Data. Backups are matched by filename

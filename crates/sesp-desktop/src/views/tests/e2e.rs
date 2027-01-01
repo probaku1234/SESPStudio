@@ -2711,6 +2711,120 @@ fn closing_without_saving_leaves_the_file(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+fn a_missing_master_is_named_before_saving(cx: &mut TestAppContext) {
+    let mut app = App::with_dress(cx);
+    let original = app.file(OUTFIT);
+    let game = app.file("Skyrim.esm");
+    let master = app.data.path().join("Skyrim.esm");
+    app.edit("Weight", "2");
+    // Nothing is said while the master is there.
+    app.click("save-all");
+    assert!(app.sees("save-row-0") && !app.sees("missing-masters-0"));
+    // It disappears while the window is open: it is named, and nothing is written.
+    fs::remove_file(&master).unwrap();
+    app.click("save-ticked");
+    assert!(app.sees("missing-masters-0"), "{}", app.status());
+    assert!(app.status().contains("a master is missing"));
+    assert_eq!(app.file(OUTFIT), original);
+    assert!(app.backups().is_empty());
+    // It is named at once when the window opens again, and not any more when it is back.
+    app.click("save-cancel");
+    app.click("save-all");
+    assert!(app.sees("missing-masters-0"));
+    app.click("save-cancel");
+    fs::write(&master, &game).unwrap();
+    app.click("save-all");
+    assert!(app.sees("save-row-0") && !app.sees("missing-masters-0"));
+    app.click("save-cancel");
+    // The user can save all the same.
+    fs::remove_file(&master).unwrap();
+    app.click("save-all");
+    app.click("save-ticked");
+    assert_eq!(weight(&app.saved(OUTFIT, 0x0100_0800, b"DATA")), 2.);
+    assert!(app.sees("missing-masters-0") && app.sees("save-done"));
+}
+
+#[gpui::test]
+fn a_changed_link_to_a_missing_master_is_not_saved(cx: &mut TestAppContext) {
+    let mut app = App::with_dress(cx);
+    let original = app.file(OUTFIT);
+    app.click("field Keywords");
+    app.fill("pick-text", "Jewelry");
+    app.click("add-keyword-0");
+    fs::remove_file(app.data.path().join("Skyrim.esm")).unwrap();
+    app.click("save-all");
+    app.click("save-ticked");
+    // The link cannot be checked. The reason is shown, and the edit is kept.
+    let reason = app.view.read_with(app.cx, |view, _| {
+        let row = &view.view.save.as_ref().unwrap().rows[0];
+        row.result.as_ref().unwrap().as_ref().unwrap_err().clone()
+    });
+    assert!(reason.contains("a changed link points to"), "{reason}");
+    assert_eq!(app.file(OUTFIT), original);
+    assert!(app.backups().is_empty());
+    app.click("save-cancel");
+    assert_eq!(app.changes(), 1);
+}
+
+#[gpui::test]
+fn a_missing_master_is_named_for_new_plugins_and_plugins_with_copies(cx: &mut TestAppContext) {
+    let mut app = App::with_dress(cx);
+    let original = app.file(OUTFIT);
+    app.right_click("record Outfit.esp Dress");
+    app.click("menu-copy");
+    app.click("copy-to-new");
+    app.click("new-file-name");
+    app.type_text("Red Dress");
+    app.click("copy-preview");
+    app.click("copy-save");
+    app.open_record(OUTFIT, "ARMO", "Dress");
+    app.right_click("record Outfit.esp Dress");
+    app.click("menu-copy");
+    app.click("copy-preview");
+    app.click("copy-save");
+    fs::remove_file(app.data.path().join("Skyrim.esm")).unwrap();
+    app.click("save-all");
+    // One is new, the other a file that got a copy. Each names its own masters.
+    assert!(app.sees("missing-masters-0") && app.sees("missing-masters-1"));
+    assert!(!app.data.path().join("Red Dress.esp").exists());
+    app.click("save-ticked");
+    assert!(app.sees("save-done"), "{}", app.status());
+    assert!(app.data.path().join("Red Dress.esp").exists());
+    assert_ne!(app.file(OUTFIT), original);
+}
+
+#[gpui::test]
+fn a_missing_master_is_named_before_writing_a_copy_elsewhere(cx: &mut TestAppContext) {
+    let mut app = App::with_dress(cx);
+    let game = app.file("Skyrim.esm");
+    let master = app.data.path().join("Skyrim.esm");
+    let elsewhere = tempfile::tempdir().unwrap();
+    let copy = elsewhere.path().join(OUTFIT);
+    app.edit("Weight", "2");
+    app.click("tab-changes");
+    app.click("prepare-plugin-copy-0");
+    assert!(app.sees("choose-copy-destination") && !app.sees("copy-missing-masters"));
+    let choose = |app: &mut App| {
+        app.click("choose-copy-destination");
+        let copy = copy.clone();
+        app.cx.simulate_new_path_selection(|_| Some(copy));
+        app.settle();
+        app.click("confirm-copy-export");
+    };
+    // It disappears after the preview: nothing is written.
+    fs::remove_file(&master).unwrap();
+    choose(&mut app);
+    assert!(app.status().contains("no longer in the Data folder"));
+    assert!(!copy.exists());
+    // Prepared again, it is named, and the copy can be written.
+    app.click("prepare-plugin-copy-0");
+    assert!(app.sees("copy-missing-masters"));
+    choose(&mut app);
+    assert!(copy.exists(), "{}", app.status());
+    fs::write(&master, game).unwrap();
+}
+
+#[gpui::test]
 fn a_changed_copy_is_written_to_another_folder(cx: &mut TestAppContext) {
     let mut app = App::with_dress(cx);
     let original = app.file(OUTFIT);

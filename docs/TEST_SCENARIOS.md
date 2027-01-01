@@ -5,7 +5,7 @@ Made by `python scripts/test_scenarios.py` from the test code. Do not edit it; r
 It shows what is tested, not what is missing: [FEATURE_MAP.md](FEATURE_MAP.md) says what should
 work. A name is what its author promised. Only the checks show what is looked at.
 
-507 tests, of which 56 are user stories.
+512 tests, of which 60 are user stories.
 
 ## User stories
 
@@ -1604,6 +1604,113 @@ Each one starts the app in a simulated window and uses only the mouse and the ke
 </details>
 
 <details>
+<summary>A missing master is named before saving</summary>
+
+`a_missing_master_is_named_before_saving`
+
+- Start with `Outfit.esp` loaded and its armor `Dress` open
+- Change `Weight` to `2`
+- *Nothing is said while the master is there.*
+- Click `save-all`
+- **Check:** `save-row-0` is on the screen; `missing-masters-0` is not on the screen
+- *It disappears while the window is open: it is named, and nothing is written.*
+- Click `save-ticked`
+- **Check:** `missing-masters-0` is on the screen
+- **Check:** `app.status().contains("a master is missing")`
+- **Check:** the file `Outfit.esp` is as it was at the start
+- **Check:** `app.backups().is_empty()`
+- *It is named at once when the window opens again, and not any more when it is back.*
+- Click `save-cancel`
+- Click `save-all`
+- **Check:** `missing-masters-0` is on the screen
+- Click `save-cancel`
+- Click `save-all`
+- **Check:** `save-row-0` is on the screen; `missing-masters-0` is not on the screen
+- Click `save-cancel`
+- *The user can save all the same.*
+- Click `save-all`
+- Click `save-ticked`
+- **Check:** `weight(&app.saved("Outfit.esp", 0x0100_0800, b"DATA"))` is `2.`
+- **Check:** `missing-masters-0` is on the screen; `save-done` is on the screen
+
+</details>
+
+<details>
+<summary>A changed link to a missing master is not saved</summary>
+
+`a_changed_link_to_a_missing_master_is_not_saved`
+
+- Start with `Outfit.esp` loaded and its armor `Dress` open
+- Click `field Keywords`
+- Fill `pick-text` with `Jewelry`
+- Click `add-keyword-0`
+- Click `save-all`
+- Click `save-ticked`
+- *The link cannot be checked. The reason is shown, and the edit is kept.*
+- **Check:** `reason.contains("a changed link points to")`
+- **Check:** the file `Outfit.esp` is as it was at the start
+- **Check:** `app.backups().is_empty()`
+- Click `save-cancel`
+- **Check:** the number of unsaved changes is `1`
+
+</details>
+
+<details>
+<summary>A missing master is named for new plugins and plugins with copies</summary>
+
+`a_missing_master_is_named_for_new_plugins_and_plugins_with_copies`
+
+- Start with `Outfit.esp` loaded and its armor `Dress` open
+- Right-click `record Outfit.esp Dress`
+- Click `menu-copy`
+- Click `copy-to-new`
+- Click `new-file-name`
+- Type `Red Dress`
+- Click `copy-preview`
+- Click `copy-save`
+- Open the record `Dress` (`ARMO`) of `Outfit.esp`
+- Right-click `record Outfit.esp Dress`
+- Click `menu-copy`
+- Click `copy-preview`
+- Click `copy-save`
+- Click `save-all`
+- *One is new, the other a file that got a copy. Each names its own masters.*
+- **Check:** `missing-masters-0` is on the screen; `missing-masters-1` is on the screen
+- **Check:** `!app.data.path().join("Red Dress.esp").exists()`
+- Click `save-ticked`
+- **Check:** `save-done` is on the screen
+- **Check:** `app.data.path().join("Red Dress.esp").exists()`
+- **Check:** the file `Outfit.esp` is not as it was at the start
+
+</details>
+
+<details>
+<summary>A missing master is named before writing a copy elsewhere</summary>
+
+`a_missing_master_is_named_before_writing_a_copy_elsewhere`
+
+- Start with `Outfit.esp` loaded and its armor `Dress` open
+- Change `Weight` to `2`
+- Click `tab-changes`
+- Click `prepare-plugin-copy-0`
+- **Check:** `choose-copy-destination` is on the screen; `copy-missing-masters` is not on the screen
+- *It disappears after the preview: nothing is written.*
+- Click `choose-copy-destination`
+- Pick a place in the system's file window
+- Click `confirm-copy-export`
+- **Check:** `app.status().contains("no longer in the Data folder")`
+- **Check:** `!copy.exists()`
+- *Prepared again, it is named, and the copy can be written.*
+- Click `prepare-plugin-copy-0`
+- **Check:** `copy-missing-masters` is on the screen
+- Click `choose-copy-destination`
+- Pick a place in the system's file window
+- Click `confirm-copy-export`
+- **Check:** `copy.exists()`
+
+</details>
+
+<details>
 <summary>A changed copy is written to another folder</summary>
 
 `a_changed_copy_is_written_to_another_folder`
@@ -2199,7 +2306,7 @@ By crate and file. The name in the code is the sentence with `_` between the wor
 
 - Finds every reference and refuses unknown layouts
 
-### sesp-service (231)
+### sesp-service (232)
 
 [`src/assets.rs`](../crates/sesp-service/src/assets.rs)
 
@@ -2338,6 +2445,7 @@ By crate and file. The name in the code is the sentence with `_` between the wor
 - A changed plugin is saved with a backup
 - An edit that makes a plugin too large is not saved
 - A copy that makes a plugin too large is refused
+- Only masters that are nowhere are missing
 - A file that appears before saving a new plugin is kept
 - A copy never drops edits it does not contain
 - Unsaved plugins that need each other are saved and dropped in order

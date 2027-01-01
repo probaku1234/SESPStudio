@@ -214,6 +214,22 @@ pub(crate) fn check_masters_are_saved(root: &Path, name: &str, bytes: &[u8]) -> 
     }
 }
 
+/// Masters of a plugin in the list that are neither in Data nor in the session. Neither
+/// the game nor SSEEdit can load the plugin without them.
+pub fn missing_masters(root: &Path, name: &str) -> io::Result<Vec<String>> {
+    let (_, plugin) = read_plugin(name.to_owned(), crate::open_plugin(root, name)?)?;
+    Ok(missing_among(root, plugin.masters))
+}
+
+pub(crate) fn missing_among(root: &Path, mut masters: Vec<String>) -> Vec<String> {
+    masters.retain(|master| {
+        // The names come from the file, so one that is no filename is not looked up.
+        let is_path = master.contains(['/', '\\', ':']);
+        session_state(root, master).is_none() && (is_path || !root.join(master).is_file())
+    });
+    masters
+}
+
 /// An opened plugin, on disk or in memory.
 #[derive(Debug)]
 pub(crate) enum PluginFile {

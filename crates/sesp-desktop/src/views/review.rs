@@ -22,6 +22,11 @@ impl ProofOfConcept {
                 c = plan.original_size(),
                 d = plan.output_size()
             ));
+            if !plan.missing_masters().is_empty() {
+                let text = super::save::missing_masters_text(plan.missing_masters());
+                root = root
+                    .child(named("copy-missing-masters").child(note(text).text_color(rgb(WARN))));
+            }
             if !self.loading {
                 root = root.child(
                     btn("choose-copy-destination")

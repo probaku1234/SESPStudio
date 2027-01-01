@@ -2,6 +2,7 @@
 use crate::{
     draft::{DraftWorkspace, SessionEdit},
     open_plugin, read_plugin,
+    session::missing_among,
 };
 use sesp_format::rewrite::{
     RecordChange, SubrecordAddition, SubrecordBlock, SubrecordChange, SubrecordInsertion,
@@ -112,6 +113,7 @@ pub struct ExportPlan {
     checked_masters: Vec<(crate::Plugin, u32, u32)>,
     shifted_self_slot: Option<(u8, u8)>,
     removed_masters: Vec<String>,
+    missing_masters: Vec<String>,
     /// Plugins whose session edits are part of the output.
     included_edits: Vec<String>,
     /// Raw FormIDs of the records that were added.
@@ -121,6 +123,10 @@ impl ExportPlan {
     /// Masters dropped by a cleanup; empty for every other kind of export.
     pub fn removed_masters(&self) -> &[String] {
         &self.removed_masters
+    }
+    /// Masters that were not in Data when this was prepared. The user has to be told.
+    pub fn missing_masters(&self) -> &[String] {
+        &self.missing_masters
     }
     pub fn revision(&self) -> u64 {
         self.revision
@@ -566,6 +572,7 @@ fn merge_edits(
         checked_masters: Vec::new(),
         shifted_self_slot: None,
         removed_masters: Vec::new(),
+        missing_masters: missing_among(root, current.masters),
         included_edits: vec![request.name.clone()],
         new_records: Vec::new(),
     })
@@ -734,6 +741,14 @@ fn missing_group_insertion(
     Ok(insertion)
 }
 
+fn read_u32(bytes: &[u8], offset: usize) -> io::Result<u32> {
+    offset
+        .checked_add(4)
+        .and_then(|end| bytes.get(offset..end))
+        .and_then(|bytes| bytes.try_into().ok())
+        .map(u32::from_le_bytes)
+        .ok_or_else(|| bad("reference offset is outside its field"))
+}
 fn translate_reference(raw: u32, slot_map: &[u8]) -> io::Result<u32> {
     if raw == 0 {
         return Ok(0);
@@ -944,13 +959,7 @@ fn add_missing_masters(
                         .ok_or_else(|| bad("destination subrecord unavailable"))?;
                     let mut replacement = original.to_vec();
                     for offset in offsets {
-                        let raw = u32::from_le_bytes(
-                            original
-                                .get(offset..offset + 4)
-                                .ok_or_else(|| bad("reference offset invalid"))?
-                                .try_into()
-                                .map_err(|_| bad("reference offset invalid"))?,
-                        );
+                        let raw = read_u32(original, offset)?;
                         replacement[offset..offset + 4]
                             .copy_from_slice(&translate_reference(raw, &slots)?.to_le_bytes());
                     }
@@ -1132,6 +1141,15 @@ fn source_is_unchanged(root: &Path, plan: &ExportPlan, cancel: &AtomicBool) -> i
     }
     Ok(())
 }
+/// Check again, right before something is written or applied, that the files and links
+/// that the plan was made from are still the same.
+fn check_plan(root: &Path, plan: &ExportPlan, cancel: &AtomicBool) -> io::Result<()> {
+    source_is_unchanged(root, plan, cancel)?;
+    for (source, subrecord, raw) in &plan.reference_checks {
+        crate::draft::validate_reference_target(root, source, *subrecord, *raw, cancel)?;
+    }
+    Ok(())
+}
 fn check_file_unchanged(
     root: &Path,
     name: &str,
@@ -1190,10 +1208,14 @@ pub fn write_copy(
     }
     let destination = validate_destination(root, &plan.name, destination)?;
     crate::session::check_masters_are_saved(root, &plan.name, &plan.output)?;
-    source_is_unchanged(root, plan, cancel)?;
-    for (source, subrecord, raw) in &plan.reference_checks {
-        crate::draft::validate_reference_target(root, source, *subrecord, *raw, cancel)?;
+    let (_, output) = read_plugin(plan.name.clone(), Cursor::new(&plan.output))?;
+    let missing = missing_among(root, output.masters);
+    if missing.iter().any(|it| !plan.missing_masters.contains(it)) {
+        return Err(bad(
+            "a master is no longer in the Data folder; prepare the copy again",
+        ));
     }
+    check_plan(root, plan, cancel)?;
     let parent = destination
         .parent()
         .ok_or_else(|| bad("destination directory unavailable"))?;
@@ -1224,10 +1246,7 @@ pub fn write_copy(
     if offset != plan.output.len() {
         return Err(bad("staged output verification failed"));
     }
-    source_is_unchanged(root, plan, cancel)?;
-    for (source, subrecord, raw) in &plan.reference_checks {
-        crate::draft::validate_reference_target(root, source, *subrecord, *raw, cancel)?;
-    }
+    check_plan(root, plan, cancel)?;
     check(cancel)?;
     temporary
         .persist_noclobber(&destination)

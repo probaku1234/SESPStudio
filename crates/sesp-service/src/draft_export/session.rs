@@ -1,8 +1,7 @@
 //! Put prepared plugins into the session, and write them to disk when the user asks.
 use super::{
-    ExportPlan, SessionEdits, bad, check, check_unchanged, prepare_export,
+    ExportPlan, SessionEdits, bad, check, check_plan, check_unchanged, prepare_export,
     save::{replace_file, save_over_original, write_verified},
-    source_is_unchanged,
 };
 use crate::{
     Plugin,
@@ -22,10 +21,7 @@ use std::{
 /// `DraftWorkspace::apply_plan`. Can take long, so it does not need the workspace.
 pub fn check_for_session(root: &Path, plan: &ExportPlan, cancel: &AtomicBool) -> io::Result<()> {
     crate::game_files::check_can_change(&plan.name)?;
-    source_is_unchanged(root, plan, cancel)?;
-    for (source, subrecord, raw) in &plan.reference_checks {
-        crate::draft::validate_reference_target(root, source, *subrecord, *raw, cancel)?;
-    }
+    check_plan(root, plan, cancel)?;
     if plan.new_plugin {
         refuse_existing_file(root, &plan.name)?;
     }

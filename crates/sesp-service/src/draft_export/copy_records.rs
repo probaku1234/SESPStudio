@@ -5,7 +5,8 @@
 //! EditorID and stays the same record: its FormID names the same plugin and object.
 use super::{
     Current, ExportPlan, MasterAddition, SKYRIM_GROUP_ORDER, SessionEdits, add_missing_masters,
-    allocate_fresh_form_id, bad, check, check_size, missing_group_insertion, valid_new_plugin_name,
+    allocate_fresh_form_id, bad, check, check_size, missing_among, missing_group_insertion,
+    read_u32, valid_new_plugin_name,
 };
 use crate::{Plugin, RelativeReference, draft::DraftSource, open_plugin, read_plugin};
 use sesp_format::{
@@ -187,14 +188,6 @@ pub(super) fn reference_fields(
         }
     }
     Ok(fields)
-}
-
-pub(super) fn read_u32(bytes: &[u8], offset: usize) -> io::Result<u32> {
-    bytes
-        .get(offset..offset + 4)
-        .and_then(|raw| raw.try_into().ok())
-        .map(u32::from_le_bytes)
-        .ok_or_else(|| bad("reference offset invalid"))
 }
 
 /// One reference inside a record being copied.
@@ -1113,6 +1106,7 @@ fn prepare(
             included_edits.push(name.clone());
         }
     }
+    let missing_masters = missing_among(root, output_context.masters.clone());
     let plan = ExportPlan {
         revision: edits.revision,
         included_edits,
@@ -1146,6 +1140,7 @@ fn prepare(
         checked_masters: base.masters.checked,
         shifted_self_slot: base.masters.shifted,
         removed_masters: Vec::new(),
+        missing_masters,
     };
     Ok((plan, summary))
 }
@@ -2371,6 +2366,38 @@ mod tests {
         assert!(session.work.undo().unwrap());
         session.save("source.esp").unwrap();
         assert_eq!(session.disk("source.esp").len(), LIMIT);
+    }
+
+    #[test]
+    fn only_masters_that_are_nowhere_are_missing() {
+        use crate::missing_masters;
+        let mut session = Session::new();
+        let root = session.root().to_owned();
+        session.add("source.esp", &OUTFIT, &new_plugin("first.esp"));
+        session.add(
+            "first.esp",
+            &[("Body_B", "Body_C")],
+            &new_plugin("second.esp"),
+        );
+        let masters = |name: &str| {
+            let open = crate::open_plugin(&root, name).unwrap();
+            crate::read_plugin(name.into(), open).unwrap().1.masters
+        };
+        // `first.esp` is only in the session, and that is enough.
+        assert_eq!(masters("second.esp"), ["base.esm", "first.esp"]);
+        assert!(missing_masters(&root, "second.esp").unwrap().is_empty());
+        assert!(missing_masters(&root, "source.esp").unwrap().is_empty());
+        fs::remove_file(root.join("base.esm")).unwrap();
+        for name in ["first.esp", "second.esp", "source.esp"] {
+            assert_eq!(missing_masters(&root, name).unwrap(), ["base.esm"]);
+        }
+        // A folder is no plugin, and a name from a file never leads out of Data.
+        fs::create_dir(root.join("base.esm")).unwrap();
+        fs::write(session.fixture.out.join("outside.esm"), b"").unwrap();
+        let outside = "../Output/outside.esm".to_owned();
+        let found = crate::session::missing_among(&root, vec!["base.esm".into(), outside.clone()]);
+        assert_eq!(found, ["base.esm".to_owned(), outside]);
+        assert!(missing_masters(&root, "nothing.esp").is_err());
     }
 
     #[test]
