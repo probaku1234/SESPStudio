@@ -9,7 +9,7 @@ pub mod labels;
 pub mod logs;
 mod places;
 mod string_files;
-pub use string_files::{localized_text, set_string_language};
+pub use string_files::{localized_text, refused_string_file, set_string_language};
 pub mod query;
 pub mod reference_search;
 pub mod referrers;

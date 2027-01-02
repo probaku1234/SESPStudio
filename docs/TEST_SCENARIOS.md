@@ -5,7 +5,7 @@ Made by `python scripts/test_scenarios.py` from the test code. Do not edit it; r
 It shows what is tested, not what is missing: [FEATURE_MAP.md](FEATURE_MAP.md) says what should
 work. A name is what its author promised. Only the checks show what is looked at.
 
-512 tests, of which 60 are user stories.
+517 tests, of which 60 are user stories.
 
 ## User stories
 
@@ -2150,7 +2150,7 @@ By crate and file. The name in the code is the sentence with `_` between the wor
 
 - The program starts runs and is noticed when it is gone *(runs only on request)*
 
-### sesp-format (46)
+### sesp-format (49)
 
 [`src/bsa.rs`](../crates/sesp-format/src/bsa.rs)
 
@@ -2208,6 +2208,9 @@ By crate and file. The name in the code is the sentence with `_` between the wor
 
 - Texts are read in UTF-8 or the western code page
 - Descriptions have their length in front
+- Total text is limited for IDs at one position
+- Total text is limited for overlapping positions
+- Decoded size is counted not the bytes in the file
 - Damaged tables are refused
 
 ### sesp-ipc (20)
@@ -2306,7 +2309,7 @@ By crate and file. The name in the code is the sentence with `_` between the wor
 
 - Finds every reference and refuses unknown layouts
 
-### sesp-service (232)
+### sesp-service (234)
 
 [`src/assets.rs`](../crates/sesp-service/src/assets.rs)
 
@@ -2571,6 +2574,7 @@ By crate and file. The name in the code is the sentence with `_` between the wor
 - Types that are only shown have named fields and links but no edits
 - Links are named from their own plugin and its masters
 - Conditions are told with their function and links
+- A string file with too much text is named in the search notes
 
 [`src/reference_search.rs`](../crates/sesp-service/src/reference_search.rs)
 
@@ -2605,6 +2609,7 @@ By crate and file. The name in the code is the sentence with `_` between the wor
 
 [`src/string_files.rs`](../crates/sesp-service/src/string_files.rs)
 
+- A file with too much text is not replaced by another and is named
 - Loose files come before archives and the chosen language before English
 - Plugins of the game use the archives of the game newest first
 - Only plain plugin names and readable files are used

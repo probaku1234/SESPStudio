@@ -4,12 +4,16 @@ use std::{collections::HashMap, io};
 /// Longer texts are cut.
 const MAX_TEXT: usize = 32 * 1024;
 
+/// A file whose decoded texts add up to more than this is refused.
+const MAX_TOTAL: usize = 32 * 1024 * 1024;
+
 fn invalid(message: &str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
 }
 
 /// Texts by their ID. `.DLSTRINGS` and `.ILSTRINGS` put a length before each text,
-/// which `prefixed` says. Entries that point outside the data are left out.
+/// which `prefixed` says. Entries that point outside the data are left out. Too much text
+/// in total is refused with `ErrorKind::FileTooLarge`, other damage with `InvalidData`.
 pub fn parse_string_table(bytes: &[u8], prefixed: bool) -> io::Result<HashMap<u32, String>> {
     let number = |at: usize| {
         let four = bytes.get(at..at.checked_add(4)?)?.try_into().ok()?;
@@ -22,6 +26,7 @@ pub fn parse_string_table(bytes: &[u8], prefixed: bool) -> io::Result<HashMap<u3
         .filter(|data| *data <= bytes.len())
         .ok_or_else(|| invalid("string file directory is cut off"))?;
     let mut texts = HashMap::with_capacity(count);
+    let mut total = 0usize;
     for entry in bytes[8..data].chunks_exact(8) {
         let id = u32::from_le_bytes(entry[..4].try_into().expect("four"));
         let offset = u32::from_le_bytes(entry[4..].try_into().expect("four")) as usize;
@@ -36,8 +41,16 @@ pub fn parse_string_table(bytes: &[u8], prefixed: bool) -> io::Result<HashMap<u3
             text = &rest[..length.min(rest.len())];
         }
         let text = &text[..text.len().min(MAX_TEXT)];
-        let text = text.split(|byte| *byte == 0).next().unwrap_or_default();
-        texts.insert(id, decode(text));
+        let text = decode(text.split(|byte| *byte == 0).next().unwrap_or_default());
+        // IDs may share or overlap texts, so the file's size does not bound the result.
+        total += text.len();
+        if total > MAX_TOTAL {
+            return Err(io::Error::new(
+                io::ErrorKind::FileTooLarge,
+                "string file has too much text",
+            ));
+        }
+        texts.insert(id, text);
     }
     Ok(texts)
 }
@@ -100,6 +113,48 @@ mod tests {
         let texts = parse_string_table(&table(&entries, &data), true).unwrap();
         assert_eq!(texts.len(), 2);
         assert_eq!((texts[&1].as_str(), texts[&2].as_str()), ("Book", "cut"));
+    }
+
+    /// `ids` entries that all start `step` bytes after the previous one.
+    fn crowded(ids: u32, step: u32, byte: u8) -> Vec<u8> {
+        let entries: Vec<_> = (0..ids).map(|id| (id, id * step)).collect();
+        table(&entries, &vec![byte; MAX_TEXT + (ids * step) as usize])
+    }
+
+    #[test]
+    fn total_text_is_limited_for_ids_at_one_position() {
+        let per_text = MAX_TEXT as u32;
+        let limit = MAX_TOTAL as u32 / per_text;
+        assert_eq!(
+            parse_string_table(&crowded(limit, 0, b'a'), false)
+                .unwrap()
+                .len(),
+            1024
+        );
+        let error = parse_string_table(&crowded(limit + 1, 0, b'a'), false).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::FileTooLarge);
+        assert_eq!(
+            parse_string_table(&[1, 0], false).unwrap_err().kind(),
+            io::ErrorKind::InvalidData
+        );
+    }
+
+    #[test]
+    fn total_text_is_limited_for_overlapping_positions() {
+        assert!(parse_string_table(&crowded(1025, 1, b'a'), false).is_err());
+        assert!(parse_string_table(&crowded(1025, 1, b'a'), true).is_err());
+    }
+
+    #[test]
+    fn decoded_size_is_counted_not_the_bytes_in_the_file() {
+        // Each 0x80 byte is the three bytes of the euro sign once decoded.
+        assert!(parse_string_table(&crowded(400, 0, 0x80), false).is_err());
+        assert_eq!(
+            parse_string_table(&crowded(300, 0, 0x80), false)
+                .unwrap()
+                .len(),
+            300
+        );
     }
 
     #[test]
