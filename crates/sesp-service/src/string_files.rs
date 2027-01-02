@@ -29,9 +29,17 @@ pub(crate) enum StringKind {
 
 pub(crate) type Texts = Arc<HashMap<u32, String>>;
 
+/// The texts found for a plugin. A file with too much text is not used: `texts` is empty,
+/// and `refused` names the file. No other file takes its place.
+#[derive(Clone)]
+struct Loaded {
+    texts: Texts,
+    refused: Option<String>,
+}
+
 type Stamp = (PathBuf, u64, Option<SystemTime>);
 type Key = (PathBuf, String, String, StringKind);
-type Cache = HashMap<Key, Option<(Stamp, Texts)>>;
+type Cache = HashMap<Key, Option<(Stamp, Loaded)>>;
 
 /// Tables that were read. A table that was not found is not looked for again until
 /// the program is restarted.
@@ -67,6 +75,15 @@ pub(crate) fn string_language() -> String {
 
 /// The texts of `plugin` in the chosen language, or else in English.
 pub(crate) fn texts(root: &Path, plugin: &str, kind: StringKind) -> Option<Texts> {
+    load(root, plugin, kind).map(|loaded| loaded.texts)
+}
+
+/// The file that has too much text to be used, when that is why `plugin` has no names.
+pub(crate) fn refused_file(root: &Path, plugin: &str, kind: StringKind) -> Option<String> {
+    load(root, plugin, kind)?.refused
+}
+
+fn load(root: &Path, plugin: &str, kind: StringKind) -> Option<Loaded> {
     let language = string_language();
     // Only a plain file name may choose which files are opened.
     if plugin.contains(['/', '\\', ':']) || language.is_empty() {
@@ -80,8 +97,8 @@ pub(crate) fn texts(root: &Path, plugin: &str, kind: StringKind) -> Option<Texts
     let cache = cache.get_or_insert_default();
     match cache.get(&key) {
         Some(None) => return None,
-        Some(Some((read, texts))) if stamp(&read.0).as_ref() == Some(read) => {
-            return Some(Arc::clone(texts));
+        Some(Some((read, loaded))) if stamp(&read.0).as_ref() == Some(read) => {
+            return Some(loaded.clone());
         }
         _ => {}
     }
@@ -93,16 +110,27 @@ pub(crate) fn texts(root: &Path, plugin: &str, kind: StringKind) -> Option<Texts
         .into_iter()
         .find_map(|language| find(root, stem, language, kind));
     cache.insert(key, found.clone());
-    found.map(|(_, texts)| texts)
+    found.map(|(_, loaded)| loaded)
 }
 
-fn find(root: &Path, stem: &str, language: &str, kind: StringKind) -> Option<(Stamp, Texts)> {
+fn find(root: &Path, stem: &str, language: &str, kind: StringKind) -> Option<(Stamp, Loaded)> {
     let (extension, prefixed) = match kind {
         StringKind::Strings => ("strings", false),
         StringKind::Descriptions => ("dlstrings", true),
     };
     let file = format!("{stem}_{language}.{extension}");
-    let table = |bytes: Vec<u8>| sesp_format::parse_string_table(&bytes, prefixed).ok();
+    // A damaged file counts as missing; one with too much text ends the search.
+    let table = |bytes: Vec<u8>| match sesp_format::parse_string_table(&bytes, prefixed) {
+        Ok(texts) => Some(Loaded {
+            texts: Arc::new(texts),
+            refused: None,
+        }),
+        Err(error) if error.kind() == io::ErrorKind::FileTooLarge => Some(Loaded {
+            texts: Arc::default(),
+            refused: Some(file.clone()),
+        }),
+        Err(_) => None,
+    };
     // Windows does not mind the case of names; other systems get the usual two.
     for folder in ["Strings", "strings"] {
         let path = root.join(folder).join(&file);
@@ -110,7 +138,7 @@ fn find(root: &Path, stem: &str, language: &str, kind: StringKind) -> Option<(St
             && let Ok(bytes) = read_limited(&path)
             && let Some(texts) = table(bytes)
         {
-            return Some((stamp, Arc::new(texts)));
+            return Some((stamp, texts));
         }
     }
     let mut archives = vec![format!("{stem}.bsa")];
@@ -122,7 +150,7 @@ fn find(root: &Path, stem: &str, language: &str, kind: StringKind) -> Option<(St
         let stamp = stamp(&path)?;
         let input = io::BufReader::new(fs::File::open(&path).ok()?);
         let bytes = sesp_format::read_bsa_file(input, "strings", &file, MAX_BYTES).ok()??;
-        Some((stamp, Arc::new(table(bytes)?)))
+        Some((stamp, table(bytes)?))
     })
 }
 
@@ -133,14 +161,8 @@ fn read_limited(path: &Path) -> io::Result<Vec<u8>> {
     Ok(bytes)
 }
 
-/// The text that the `FULL` or `DESC` of a localized plugin stands for.
-pub fn localized_text(
-    root: &Path,
-    plugin: &str,
-    record: [u8; 4],
-    subrecord: [u8; 4],
-    bytes: &[u8],
-) -> Option<String> {
+/// The kind of string file, and the ID, that a `FULL` or `DESC` stands for.
+fn locate(record: [u8; 4], subrecord: [u8; 4], bytes: &[u8]) -> Option<(StringKind, u32)> {
     let id = u32::from_le_bytes(bytes.try_into().ok()?);
     let kind = match &subrecord {
         b"FULL" => StringKind::Strings,
@@ -149,10 +171,31 @@ pub fn localized_text(
         b"DESC" => StringKind::Descriptions,
         _ => return None,
     };
-    if id == 0 {
-        return None;
-    }
+    (id != 0).then_some((kind, id))
+}
+
+/// The text that the `FULL` or `DESC` of a localized plugin stands for.
+pub fn localized_text(
+    root: &Path,
+    plugin: &str,
+    record: [u8; 4],
+    subrecord: [u8; 4],
+    bytes: &[u8],
+) -> Option<String> {
+    let (kind, id) = locate(record, subrecord, bytes)?;
     texts(root, plugin, kind)?.get(&id).cloned()
+}
+
+/// The string file that was not used because it has too much text, when it is the one
+/// the `FULL` or `DESC` would have been read from.
+pub fn refused_string_file(
+    root: &Path,
+    plugin: &str,
+    record: [u8; 4],
+    subrecord: [u8; 4],
+    bytes: &[u8],
+) -> Option<String> {
+    refused_file(root, plugin, locate(record, subrecord, bytes)?.0)
 }
 
 #[cfg(test)]
@@ -234,6 +277,54 @@ mod tests {
     fn loose(root: &Path, file: &str, text: &str) {
         fs::create_dir_all(root.join("Strings")).unwrap();
         fs::write(root.join("Strings").join(file), table(false, &[(1, text)])).unwrap();
+    }
+
+    /// A table whose 1,025 IDs all point to one text of 32 KiB: too much text in total.
+    fn too_much() -> Vec<u8> {
+        let mut out = 1025u32.to_le_bytes().to_vec();
+        out.extend(32_769u32.to_le_bytes());
+        for id in 1..=1025u32 {
+            out.extend(id.to_le_bytes());
+            out.extend(0u32.to_le_bytes());
+        }
+        out.extend(vec![b'a'; 32 * 1024]);
+        out.push(0);
+        out
+    }
+
+    #[test]
+    fn a_file_with_too_much_text_is_not_replaced_by_another_and_is_named() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        set_string_language("korean");
+        let english = table(false, &[(1, "From English")]);
+        fs::create_dir_all(root.join("Strings")).unwrap();
+        fs::write(root.join("Strings/Big_korean.strings"), too_much()).unwrap();
+        loose(root, "Big_english.strings", "From English");
+        // The same in an archive, for a file that is not loose.
+        let files = [
+            ("strings", "arc_korean.strings", too_much()),
+            ("strings", "arc_english.strings", english),
+        ];
+        let files = files.each_ref().map(|f| (f.0, f.1, f.2.as_slice()));
+        fs::write(root.join("Arc.bsa"), archive(3, &files)).unwrap();
+        for plugin in ["Big", "Arc"] {
+            assert_eq!(name(root, &format!("{plugin}.esp")), None, "{plugin}");
+            let refused = refused_file(root, &format!("{plugin}.esp"), StringKind::Strings);
+            assert_eq!(refused, Some(format!("{plugin}_korean.strings")));
+        }
+        let id = 1u32.to_le_bytes();
+        let refused = refused_string_file(root, "Big.esp", *b"ARMO", *b"FULL", &id);
+        assert_eq!(refused.as_deref(), Some("Big_korean.strings"));
+        assert_eq!(
+            refused_string_file(root, "Big.esp", *b"ARMO", *b"EDID", &id),
+            None
+        );
+        // A file that is fine, or missing, is not named.
+        loose(root, "Fine_korean.strings", "Fine");
+        assert_eq!(refused_file(root, "Fine.esp", StringKind::Strings), None);
+        assert_eq!(refused_file(root, "None.esp", StringKind::Strings), None);
+        set_string_language("english");
     }
 
     #[test]

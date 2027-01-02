@@ -450,10 +450,16 @@ impl Reader {
                     continue;
                 }
             };
-            if catalog.plugin.localized
-                && crate::string_files::texts(&view.root, name, StringKind::Strings).is_none()
-            {
-                localized.push(name.clone());
+            if catalog.plugin.localized {
+                match crate::string_files::refused_file(&view.root, name, StringKind::Strings) {
+                    Some(file) => notes.push(format!(
+                        "{file} has too much text and was not used, so names in {name} were not searched."
+                    )),
+                    None if crate::string_files::texts(&view.root, name, StringKind::Strings).is_none() => {
+                        localized.push(name.clone());
+                    }
+                    None => {}
+                }
             }
             for (kind, item) in catalog.index.types.iter().enumerate() {
                 let fits = wanted.map_or(item.signature != *b"TES4", |it| it == item.signature);

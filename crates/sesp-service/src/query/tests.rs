@@ -683,3 +683,34 @@ fn conditions_are_told_with_their_function_and_links() {
     assert_eq!(conditions[4]["function_number"], 0xFFFF);
     assert_eq!(conditions[4]["parameters"][0], "00000007");
 }
+
+#[test]
+fn a_string_file_with_too_much_text_is_named_in_the_search_notes() {
+    let open = open();
+    // 1,025 IDs share one text of 32 KiB.
+    let mut table = 1025u32.to_le_bytes().to_vec();
+    table.extend(32_769u32.to_le_bytes());
+    for id in 1..=1025u32 {
+        table.extend(id.to_le_bytes());
+        table.extend(0u32.to_le_bytes());
+    }
+    table.extend(vec![b'a'; 32 * 1024 + 1]);
+    fs::create_dir(open.view.root.join("Strings")).unwrap();
+    fs::write(open.view.root.join("Strings/base_english.strings"), table).unwrap();
+    let found = open.search("북방", |_| {}).unwrap();
+    let note = found
+        .notes
+        .iter()
+        .find(|note| note.contains("too much text"));
+    assert!(
+        note.unwrap().contains("base_english.strings"),
+        "{:?}",
+        found.notes
+    );
+    assert!(
+        !found
+            .notes
+            .iter()
+            .any(|note| note.contains("are in string files"))
+    );
+}

@@ -22,6 +22,7 @@ hand. Older bugs may be missing.
 | Cells and placed records had no field names. | The converter skipped definitions it did not understand and said nothing. | A converter or reader must list or fail on what it skips. After converting, count unnamed and wrong-sized fields per type on real data. |
 | Parts of quests, scenes, packages and races stood loose or in the wrong group. | Flattened alternative layouts and assumed a field code appears once. | Test repeated field codes, alternatives and stray fields, and count loose fields on a copy of `Skyrim.esm`. |
 | Some list entries showed raw bytes, and condition values that are not links were treated as links. | Assumed one shape for every list and parameter. | Test each shape: one field or several, and each kind of parameter. |
+| A string file with too much text was refused without a word, and the next archive or English file then gave other names in its place. Found by review of the fix. | Added a limit that returned an error the loader read as "file missing". | A limit must be told to the user with its cause, and a file that was refused is not a missing file: nothing replaces it. Test the limit through the loader, not only the parser. |
 
 ## Saving
 

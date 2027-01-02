@@ -12,7 +12,8 @@ fn invalid(message: &str) -> io::Error {
 }
 
 /// Texts by their ID. `.DLSTRINGS` and `.ILSTRINGS` put a length before each text,
-/// which `prefixed` says. Entries that point outside the data are left out.
+/// which `prefixed` says. Entries that point outside the data are left out. Too much text
+/// in total is refused with `ErrorKind::FileTooLarge`, other damage with `InvalidData`.
 pub fn parse_string_table(bytes: &[u8], prefixed: bool) -> io::Result<HashMap<u32, String>> {
     let number = |at: usize| {
         let four = bytes.get(at..at.checked_add(4)?)?.try_into().ok()?;
@@ -44,7 +45,10 @@ pub fn parse_string_table(bytes: &[u8], prefixed: bool) -> io::Result<HashMap<u3
         // IDs may share or overlap texts, so the file's size does not bound the result.
         total += text.len();
         if total > MAX_TOTAL {
-            return Err(invalid("string file has too much text"));
+            return Err(io::Error::new(
+                io::ErrorKind::FileTooLarge,
+                "string file has too much text",
+            ));
         }
         texts.insert(id, text);
     }
@@ -127,7 +131,12 @@ mod tests {
                 .len(),
             1024
         );
-        assert!(parse_string_table(&crowded(limit + 1, 0, b'a'), false).is_err());
+        let error = parse_string_table(&crowded(limit + 1, 0, b'a'), false).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::FileTooLarge);
+        assert_eq!(
+            parse_string_table(&[1, 0], false).unwrap_err().kind(),
+            io::ErrorKind::InvalidData
+        );
     }
 
     #[test]

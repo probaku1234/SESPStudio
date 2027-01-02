@@ -326,6 +326,7 @@
 "Alternate textures for this model": "이 모델의 대체 텍스처",
 "Alternate textures can't be edited: {error}": "대체 텍스처를 편집할 수 없습니다: {error}",
 "Text editing unavailable: {error}": "텍스트를 편집할 수 없습니다: {error}",
+"String {id} · {file} has too much text and was not used": "문자열 {id} · {file}의 텍스트가 너무 많아 사용하지 않았습니다",
 "String {id} · no string file found": "문자열 {id} · 문자열 파일을 찾지 못했습니다",
 "Localized text uses a string table; editing is not supported.": "현지화 텍스트는 문자열 테이블을 사용하므로 편집을 지원하지 않습니다.",
 "This field can't be edited yet.": "이 필드는 아직 편집할 수 없습니다.",

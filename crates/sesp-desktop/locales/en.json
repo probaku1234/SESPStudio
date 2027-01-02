@@ -326,6 +326,7 @@
 "Alternate textures for this model": "Alternate textures for this model",
 "Alternate textures can't be edited: {error}": "Alternate textures can't be edited: {error}",
 "Text editing unavailable: {error}": "Text editing unavailable: {error}",
+"String {id} · {file} has too much text and was not used": "String {id} · {file} has too much text and was not used",
 "String {id} · no string file found": "String {id} · no string file found",
 "Localized text uses a string table; editing is not supported.": "Localized text uses a string table; editing is not supported.",
 "This field can't be edited yet.": "This field can't be edited yet.",

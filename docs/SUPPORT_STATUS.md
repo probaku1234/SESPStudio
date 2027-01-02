@@ -98,7 +98,7 @@ fields not named here, are view only.
 - **In-game names** of localized plugins come from loose string files, then `<plugin>.bsa`, and for the
   game's plugins also `Skyrim - Patch.bsa` and `Skyrim - Interface.bsa`. The app language is used when there
   is a file for it, otherwise English. Compressed archive files are not read. A string file
-  whose texts add up to more than 32 MiB once decoded (each text is cut at 32 KiB) is not used, and its names stay IDs. A string file
+  whose texts add up to more than 32 MiB once decoded (each text is cut at 32 KiB) is not used: its names stay IDs, no archive or English file takes its place, and the field and the search say which file it was. A string file
   that is added while the app runs may not be used until a restart. Other texts, such as book text, stay IDs.
 - **File header:** values and CRC-32 match SSEEdit for a real light plugin. *On Windows.*
 - **FormIDs** are shown as stored in the file. There are no load-order FormIDs.

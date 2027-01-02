@@ -513,10 +513,23 @@ impl Builder<'_> {
         Some(match found {
             _ if id == 0 => String::new(),
             Some(text) => text,
-            None => tr!(
-                "String {id} · no string file found",
-                id = format!("{id:08X}")
-            ),
+            None => {
+                let id = format!("{id:08X}");
+                match sesp_service::refused_string_file(
+                    root,
+                    &plugin.name,
+                    self.record,
+                    signature,
+                    bytes,
+                ) {
+                    Some(file) => tr!(
+                        "String {id} · {file} has too much text and was not used",
+                        id = id,
+                        file = file
+                    ),
+                    None => tr!("String {id} · no string file found", id = id),
+                }
+            }
         })
     }
 
