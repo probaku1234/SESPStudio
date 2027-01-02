@@ -68,8 +68,8 @@ pub use sesp_schema::{
     editable_text_field, is_editable_text_layout,
 };
 pub use session::{
-    SessionPlugin, SessionState, discard_session, discard_session_plugin, session_marks,
-    session_plugins, session_state, session_versions,
+    SessionPlugin, SessionState, discard_session, discard_session_plugin, missing_masters,
+    session_marks, session_plugins, session_state, session_versions,
 };
 
 use std::{

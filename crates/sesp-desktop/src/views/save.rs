@@ -11,6 +11,8 @@ pub(crate) struct SaveRow {
     pub(crate) wanted: bool,
     is_new: bool,
     pub(crate) changes: usize,
+    /// Masters that are not in Data, as shown to the user.
+    missing: Vec<String>,
     pub(crate) result: Option<Result<draft_export::SavedPlugin, String>>,
 }
 
@@ -31,6 +33,22 @@ pub(crate) struct SaveDialog {
     pub(crate) running: bool,
     focus: gpui::FocusHandle,
     scroll: gpui::ScrollHandle,
+}
+
+/// What the user is told about masters that are not in Data.
+pub(crate) fn missing_masters_text(missing: &[String]) -> String {
+    tr!(
+        "Missing in Data: {masters}. The game and SSEEdit cannot load this plugin without them.",
+        masters = missing.join(", ")
+    )
+}
+
+/// The missing masters of each plugin. One that cannot be read says so when it is saved.
+fn read_missing(root: &Path, names: &[String]) -> Vec<Vec<String>> {
+    let missing = names
+        .iter()
+        .map(|name| sesp_service::missing_masters(root, name).unwrap_or_default());
+    missing.collect()
 }
 
 pub(crate) fn counted_changes(count: usize) -> String {
@@ -77,6 +95,7 @@ impl ProofOfConcept {
                 wanted: only.is_none_or(|only| only.eq_ignore_ascii_case(&name)),
                 is_new: self.unsaved_state(&name) == Some(SessionState::New),
                 changes: self.changes_of(&name),
+                missing: Vec::new(),
                 result: None,
                 name,
             })
@@ -95,6 +114,37 @@ impl ProofOfConcept {
             focus,
             scroll: Default::default(),
         });
+        self.find_missing_masters(cx);
+    }
+
+    fn find_missing_masters(&self, cx: &mut Context<Self>) {
+        let (Some(root), Some(dialog)) = (self.data_root.clone(), &self.view.save) else {
+            return;
+        };
+        let names: Vec<_> = dialog.rows.iter().map(|row| row.name.clone()).collect();
+        let task = cx.background_executor().spawn(async move {
+            let missing = read_missing(&root, &names);
+            (names, missing)
+        });
+        cx.spawn(async move |view, cx| {
+            let (names, missing) = task.await;
+            let _ = view.update(cx, |this, cx| {
+                this.show_missing(&names, missing);
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn show_missing(&mut self, names: &[String], missing: Vec<Vec<String>>) {
+        let Some(dialog) = &mut self.view.save else {
+            return;
+        };
+        for (name, missing) in names.iter().zip(missing) {
+            if let Some(row) = dialog.rows.iter_mut().find(|row| row.name == *name) {
+                row.missing = missing;
+            }
+        }
     }
 
     /// Whether the app can close now. Unsaved work opens the save window instead.
@@ -130,7 +180,8 @@ impl ProofOfConcept {
         }
     }
 
-    /// Write the ticked plugins, each with its edits, one after the other.
+    /// Write the ticked plugins, each with its edits, one after the other. When a master
+    /// is missing that the window did not name yet, it is named first and nothing is written.
     pub(crate) fn save_ticked(
         &mut self,
         local_app_data: Option<OsString>,
@@ -144,12 +195,12 @@ impl ProofOfConcept {
             return;
         }
         let ticked = dialog.rows.iter_mut().filter(|row| row.is_ticked());
-        let names: Vec<String> = ticked
+        let (names, shown): (Vec<String>, Vec<Vec<String>>) = ticked
             .map(|row| {
                 row.result = None;
-                row.name.clone()
+                (row.name.clone(), row.missing.clone())
             })
-            .collect();
+            .unzip();
         if names.is_empty() {
             return;
         }
@@ -170,14 +221,35 @@ impl ProofOfConcept {
         self.loading = true;
         self.inspection = Some(tr!("Saving…").into());
         let task = cx.background_executor().spawn(async move {
+            let missing = read_missing(&root, &names);
+            let mut pairs = missing.iter().zip(&shown);
+            if pairs.any(|(now, shown)| now.iter().any(|it| !shown.contains(it))) {
+                return Err((names, missing));
+            }
             let base = local_app_data.map(PathBuf::from);
-            draft_export::save_plugins(&root, &names, &edits, base.as_deref(), &cancel)
+            Ok(draft_export::save_plugins(
+                &root,
+                &names,
+                &edits,
+                base.as_deref(),
+                &cancel,
+            ))
         });
         cx.spawn_in(window, async move |view, cx| {
             let results = task.await;
             let _ = view.update_in(cx, |this, window, cx| {
                 this.loading = false;
-                this.finish_saving(results, window, cx);
+                match results {
+                    Ok(results) => this.finish_saving(results, window, cx),
+                    Err((names, missing)) => {
+                        this.show_missing(&names, missing);
+                        if let Some(dialog) = &mut this.view.save {
+                            dialog.running = false;
+                        }
+                        let text = tr!("Nothing was saved yet: a master is missing. Check the list, then save again.");
+                        this.inspection = Some(text.into());
+                    }
+                }
                 cx.notify();
             });
         })
@@ -281,6 +353,12 @@ impl ProofOfConcept {
             body = body.child(note(tr!("If you started the app through MO2, a new file is usually in the Overwrite folder. Move it into a mod there, and enable the plugin.")));
         }
         let mut message = failed.then(|| (tr!("Some plugins were not saved.").to_owned(), true));
+        let mut waiting = dialog.rows.iter().filter(|row| row.is_ticked());
+        if message.is_none() && waiting.any(|row| !row.missing.is_empty()) {
+            let text =
+                tr!("Masters are missing. You can still save, except for changed links to them.");
+            message = Some((text.to_owned(), true));
+        }
         let mut buttons = bar().justify_end();
         if self.loading {
             let text = if dialog.running {
@@ -384,6 +462,10 @@ impl ProofOfConcept {
                     }))
             }
         };
+        if !row.missing.is_empty() {
+            let warning = note(missing_masters_text(&row.missing)).text_color(rgb(WARN));
+            text = text.child(named(("missing-masters", at)).child(warning));
+        }
         named(("save-row", at))
             .flex()
             .flex_none()

@@ -1,7 +1,8 @@
 //! Find the records that a copy of some armor would share with the original.
 use super::{
     Current, SessionEdits, bad, check,
-    copy_records::{MAX_COPIED_RECORDS, identity, index, pick, read_u32, relocate},
+    copy_records::{MAX_COPIED_RECORDS, identity, index, pick, relocate},
+    read_u32,
 };
 use crate::{RecordLocation, draft::DraftSource, read_plugin};
 use sesp_format::NodeHeader;

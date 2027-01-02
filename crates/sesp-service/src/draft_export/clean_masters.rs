@@ -2,7 +2,9 @@
 //!
 //! A master is only removable when every record, subrecord and header field of the
 //! plugin has a verified reference layout. Anything else is reported as a blocker.
-use super::{ExportPlan, check, check_size, read_source, translate_reference};
+use super::{
+    ExportPlan, check, check_size, missing_among, read_source, read_u32, translate_reference,
+};
 use crate::{Plugin, open_plugin, read_plugin};
 use sesp_format::{
     IndexedNode, NodeHeader, RECORD_HEADER_SIZE,
@@ -94,15 +96,6 @@ struct Scan {
 
 fn bad(message: &'static str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
-}
-
-fn read_u32(bytes: &[u8], offset: usize) -> io::Result<u32> {
-    offset
-        .checked_add(4)
-        .and_then(|end| bytes.get(offset..end))
-        .and_then(|bytes| bytes.try_into().ok())
-        .map(u32::from_le_bytes)
-        .ok_or_else(|| bad("reference offset is outside its field"))
 }
 
 fn text(signature: [u8; 4]) -> String {
@@ -513,6 +506,7 @@ pub fn prepare_master_cleanup(
         checked_masters: checked,
         shifted_self_slot: (old_self != new_self).then_some((old_self, new_self)),
         removed_masters: removed,
+        missing_masters: missing_among(root, masters),
         included_edits: Vec::new(),
         new_records: Vec::new(),
     })

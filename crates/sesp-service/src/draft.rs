@@ -88,7 +88,13 @@ pub fn validate_reference_target(
             ));
         }
     };
-    let (summary, context) = crate::inspect_plugin_with_context(root, name, cancel)?;
+    let inspected = crate::inspect_plugin_with_context(root, name, cancel);
+    let (summary, context) = inspected.map_err(|error| match error.kind() {
+        io::ErrorKind::NotFound => {
+            invalid("the plugin that a changed link points to is not in the Data folder")
+        }
+        _ => error,
+    })?;
     if matches!(
         crate::resolve_relative_reference(&context, 1),
         crate::RelativeReference::InvalidMasters

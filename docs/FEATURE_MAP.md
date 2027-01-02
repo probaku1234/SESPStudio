@@ -27,7 +27,9 @@ approving AI suggestions. Other areas are added when we work on them.
 | Save a copy elsewhere | **Changes** tab, **Save a copy elsewhere** | Changed plugin | The copy has the change. The plugin in Data does not | `a_changed_copy_is_written_to_another_folder` |
 | Discard changes | **Changes** tab, or the right-click menu | Changed plugin | The changes are gone and the file is the same | `changes_are_listed_taken_back_and_discarded` |
 | The game's own plugins | Any | `Skyrim.esm` or another game file | Can be read, but not changed or saved | `game_files_are_never_changed_or_written`, `a_plugin_of_the_game_cannot_be_typed_into` |
-| A master is missing | **Save** | Changed plugin whose master is not in Data | The user is told before the file is written | none: the app does not do this yet |
+| A master is missing | **Save** | Changed or new plugin whose master is not in Data | The window names the master. Saving again works. A master that disappears while the window is open is named first, and nothing is written | `a_missing_master_is_named_before_saving`, `a_missing_master_is_named_for_new_plugins_and_plugins_with_copies`, `only_masters_that_are_nowhere_are_missing` |
+| A changed link to a missing master | **Save** | A link changed to a record of a master that is not in Data any more | Refused with the reason. The file and the edit are kept | `a_changed_link_to_a_missing_master_is_not_saved` |
+| A master is missing for a copy elsewhere | **Changes** tab, **Save a copy elsewhere** | The same | Named before the folder is chosen. When it disappears after that, nothing is written | `a_missing_master_is_named_before_writing_a_copy_elsewhere` |
 | The result is above 64 MiB | **Save**, or **Preview** of a copy | A plugin just below 64 MiB | Refused with the reason. The file and the edits are kept. Exactly 64 MiB works | `an_edit_that_makes_a_plugin_too_large_is_not_saved`, `a_copy_that_makes_a_plugin_too_large_is_refused` |
 | The saved file is damaged while it is replaced | **Save** | The file differs right after it was written | The message says where the backup is | none: the code does this, but no test makes it happen |
 

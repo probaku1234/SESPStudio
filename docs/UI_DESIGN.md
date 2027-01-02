@@ -194,6 +194,7 @@ Like in SSEEdit, copying does not write a file. The changed or new plugin stays 
 One window saves everything. It opens from **Save** in the toolbar or the File menu (greyed out while there is nothing to save), Ctrl+S, **Save plugin** in a plugin's menu or header, and **Save** in the Changes tab.
 
 - It lists every plugin with changes, with a checkbox, the number of changes, whether a file is created or replaced, and what was copied. Opened for one plugin, only that one is ticked.
+- A master that is not in Data is named under its plugin, in orange, and next to the buttons. It does not stop saving. It is looked for when the window opens and again when saving starts; one that was not named yet is named first, and nothing is written.
 - The result is shown in the same rows: where the plugin was saved, its backup, or why it was not saved. A failure does not stop the others, and that plugin keeps its changes.
 - A plugin with edits only is saved in the same way, over its file with a backup. The record that was open is shown again afterwards. **Save a copy elsewhere** in the Changes tab still writes such a plugin to another folder.
 - Closing the app with unsaved work opens the window as a question: **Cancel**, **Close without saving**, or **Save and close**. The app closes only when every ticked plugin was saved. Undone steps alone do not keep it from closing.

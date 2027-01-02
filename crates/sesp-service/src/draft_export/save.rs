@@ -1,5 +1,5 @@
 //! Replace a plugin in Data with a prepared copy, keeping a verified backup.
-use super::{ExportPlan, bad, check, source_is_unchanged};
+use super::{ExportPlan, bad, check, check_plan};
 use crate::{Plugin, open_plugin_file, read_plugin};
 use std::{
     fs,
@@ -86,13 +86,6 @@ fn write_backup(
     Err(bad("too many backups with the same time"))
 }
 
-fn check_references(root: &Path, plan: &ExportPlan, cancel: &AtomicBool) -> io::Result<()> {
-    for (source, subrecord, raw) in &plan.reference_checks {
-        crate::draft::validate_reference_target(root, source, *subrecord, *raw, cancel)?;
-    }
-    Ok(())
-}
-
 /// After explicit user approval, back up the plugin and replace it in one step.
 /// Nothing in Data changes unless the backup and the staged file both verify.
 pub fn save_over_original(
@@ -112,10 +105,7 @@ pub fn save_over_original(
         return Err(bad("save this plugin from the session instead"));
     }
     crate::session::check_masters_are_saved(root, &plan.name, &plan.output)?;
-    let recheck = || {
-        source_is_unchanged(root, plan, cancel)?;
-        check_references(root, plan, cancel)
-    };
+    let recheck = || check_plan(root, plan, cancel);
     // For every plan with an original, `source` holds the bytes of the replaced file.
     replace_file(
         root,

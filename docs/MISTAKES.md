@@ -28,6 +28,7 @@ hand. Older bugs may be missing.
 | Bug | The mistake | Do this from now on |
 |---|---|---|
 | A plugin just below 64 MiB was saved larger than that, and could then not be edited or restored in the app. | Checked the size when reading a plugin, but not what the app makes itself. | A limit on what the app can read also applies to what it writes. Test exactly the limit and one byte more. |
+| A plugin was saved without a word when one of its masters was no longer in Data. | Checked only that masters were not unsaved, and took it for granted that the others were there. | Before writing, check everything the file needs to load. Test it for every way of saving. |
 
 ## The window
 
